@@ -10,7 +10,7 @@
 services:
   sensor:
     # Rewritten by .github/workflows/release.yml on every push to main; keep it on one line.
-    image: ${TCOP_IMAGE:-ghcr.io/drewsum/traffic_cop:sha-4357578}
+    image: ${TCOP_IMAGE:-ghcr.io/drewsum/traffic_cop:sha-d013c0f}
     command: ["tcop", "sensor"]
     network_mode: host
     user: "0"
