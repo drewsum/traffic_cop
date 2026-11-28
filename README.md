@@ -7,8 +7,10 @@ Cloudflare Tunnel, so Traffic Cop reads its data from Cloudflare:
   it, stale DNS, ports open on the LAN without a tunnel, and anything open on the WAN IP
   ([docs/exposure.md](docs/exposure.md))
 - **Traffic**: 30 days of requests per minute (client IP, country, host, path, status, bytes)
-- **Threats**: threat feeds plus detection rules (exploit probes, scanners, brute force, ...),
-  turned into findings, email alerts and a blocklist
+- **Threat intel**: daily IP threat feeds, each visitor's network from local GeoIP, and
+  optional AbuseIPDB lookups for IPs that look bad ([docs/intel.md](docs/intel.md))
+- **Threats**: detection rules (exploit probes, scanners, brute force, ...) turned into
+  findings, email alerts and a blocklist
 
 Same family, stack and deploy flow as `nas_scanner` and `network_mapper`. The issues and
 milestones on GitHub hold the plan.
@@ -21,7 +23,7 @@ milestones on GitHub hold the plan.
 | `web/` | React + Vite + TypeScript UI, served by the API in production |
 | `deploy/portainer-compose.yml` | The server stack Portainer deploys |
 | `docker-compose.yml` | The dev stack |
-| `docs/` | [Cloudflare](docs/cloudflare.md), [exposure](docs/exposure.md) |
+| `docs/` | [Cloudflare](docs/cloudflare.md), [exposure](docs/exposure.md), [threat intel](docs/intel.md) |
 
 One image runs every role: `tcop migrate | api | watcher | backup | restore`. A
 `docker-socket-proxy` sidecar gives the watcher read-only access to the container list.

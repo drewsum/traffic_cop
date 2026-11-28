@@ -30,12 +30,16 @@ def jobs(settings: Settings) -> list[Job]:
     from tcop import retention
     from tcop.exposure import jobs as exposure
     from tcop.ingest import sync
+    from tcop.intel import jobs as intel
 
     return [
         Job("cloudflare", settings.poll_seconds, sync.run),
+        Job("geoip", intel.GEOIP_SECONDS, intel.run_geoip),
         Job("inventory", exposure.INVENTORY_SECONDS, exposure.run_inventory),
         Job("wan", exposure.WAN_SECONDS, exposure.run_wan),
         Job("lan_scan", exposure.LAN_SCAN_SECONDS, exposure.run_lan_scan),
+        Job("feeds", intel.FEEDS_SECONDS, intel.run_feeds),
+        Job("abuseipdb", intel.ABUSEIPDB_SECONDS, intel.run_abuseipdb),
         Job("retention", 86400, retention.run),
     ]
 

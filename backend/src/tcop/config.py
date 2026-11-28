@@ -55,6 +55,21 @@ class Settings(BaseSettings):
     # Ask Shodan InternetDB which ports the internet sees open on the WAN IP, every 6 hours.
     wan_check: bool = True
 
+    # --- Threat intel (docs/intel.md) --------------------------------------------------
+    # Built-in feeds to use, comma separated (firehol_level1, spamhaus_drop, blocklist_de,
+    # cins_army, et_compromised, tor_exits). Blank: all of them; "none": none.
+    intel_feeds: str = ""
+    # More feeds, as name=url pairs, comma separated: plain lists of IPs or CIDRs.
+    intel_extra_feeds: str = ""
+    # AbuseIPDB (free account): looks up IPs that already look bad. Unset: no lookups.
+    abuseipdb_api_key: SecretStr | None = None
+    abuseipdb_daily_limit: int = Field(default=1000, ge=0)
+    # GeoIP for each visitor's network (ASN): DB-IP Lite, or MaxMind GeoLite2 with a free
+    # license key. Downloaded into geoip_dir and kept current.
+    maxmind_license_key: SecretStr | None = None
+    geoip_dir: str = "/geoip"
+    geoip_refresh_days: float = Field(default=7.0, gt=0)
+
     # --- Retention ---
     retention_days: int = Field(default=30, ge=1, le=31)
     finding_retention_days: int = Field(default=365, ge=1)
@@ -100,13 +115,23 @@ class Settings(BaseSettings):
         "docker_url",
         "nas_host",
         "lan_scan_ports",
+        "intel_feeds",
+        "intel_extra_feeds",
+        "abuseipdb_api_key",
+        "maxmind_license_key",
         mode="before",
     )
     @classmethod
     def _drop_comments(cls, value, info: ValidationInfo):
         """Docker's env_file reads `NAME= # note` as the value "# note"; treat it as blank."""
         if isinstance(value, str) and value.strip().startswith("#"):
-            blank = ("cf_zone_ids", "cf_tunnel_ids", "lan_scan_ports")
+            blank = (
+                "cf_zone_ids",
+                "cf_tunnel_ids",
+                "lan_scan_ports",
+                "intel_feeds",
+                "intel_extra_feeds",
+            )
             return "" if info.field_name in blank else None
         return value
 

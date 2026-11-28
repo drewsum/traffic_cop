@@ -21,6 +21,11 @@ x-tcop-env: &tcop-env
   TCOP_NAS_HOST: ${TCOP_NAS_HOST:-}
   TCOP_LAN_SCAN_PORTS: ${TCOP_LAN_SCAN_PORTS:-}
   TCOP_WAN_CHECK: ${TCOP_WAN_CHECK:-}
+  TCOP_INTEL_FEEDS: ${TCOP_INTEL_FEEDS:-}
+  TCOP_INTEL_EXTRA_FEEDS: ${TCOP_INTEL_EXTRA_FEEDS:-}
+  TCOP_ABUSEIPDB_API_KEY: ${TCOP_ABUSEIPDB_API_KEY:-}
+  TCOP_ABUSEIPDB_DAILY_LIMIT: ${TCOP_ABUSEIPDB_DAILY_LIMIT:-}
+  TCOP_MAXMIND_LICENSE_KEY: ${TCOP_MAXMIND_LICENSE_KEY:-}
   TCOP_RETENTION_DAYS: ${TCOP_RETENTION_DAYS:-}
   TCOP_FINDING_RETENTION_DAYS: ${TCOP_FINDING_RETENTION_DAYS:-}
   TCOP_APPRISE_URLS: ${TCOP_APPRISE_URLS:-}
@@ -113,6 +118,10 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+    # The GeoIP databases, downloaded and kept current by the watcher. A named volume, not
+    # the dataset: they're re-downloaded if it's lost.
+    volumes:
+      - geoip:/geoip
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -155,3 +164,6 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+volumes:
+  geoip:

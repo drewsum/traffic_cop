@@ -15,8 +15,9 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
-from sqlalchemy.dialects.postgresql import INET, JSONB, UUID
+from sqlalchemy.dialects.postgresql import CIDR, INET, JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -60,6 +61,7 @@ class Request(Base):
         Index("ix_requests_minute", "minute"),
         Index("ix_requests_ip_minute", "ip", "minute"),
         Index("ix_requests_host_minute", "host", "minute"),
+        Index("ix_requests_no_asn", "ip", postgresql_where=text("asn IS NULL")),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -213,3 +215,59 @@ class ExposureEvent(Base):
     message: Mapped[str] = mapped_column(Text)
     details: Mapped[dict | None] = mapped_column(JSONB)
     alerted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Feed(Base):
+    """A threat feed: where it comes from and how its last download went."""
+
+    __tablename__ = "feeds"
+
+    name: Mapped[str] = mapped_column(String(32), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16))  # malicious | tor
+    urls: Mapped[list] = mapped_column(JSONB)
+    entries: Mapped[int] = mapped_column(Integer)
+    attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ok_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # last success
+    error: Mapped[str | None] = mapped_column(Text)  # the last attempt's, if it failed
+
+
+class FeedEntry(Base):
+    """A network (or single address) on a feed. Matched with ``network >>= ip`` through a
+    GiST index."""
+
+    __tablename__ = "feed_entries"
+    __table_args__ = (
+        UniqueConstraint("feed", "network", name="uq_feed_entries"),
+        Index(
+            "ix_feed_entries_network",
+            "network",
+            postgresql_using="gist",
+            postgresql_ops={"network": "inet_ops"},
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    feed: Mapped[str] = mapped_column(String(32))
+    network: Mapped[str] = mapped_column(CIDR)
+
+
+class IpIntel(Base):
+    """What's known about an IP beyond its traffic: GeoIP country and network, and its
+    AbuseIPDB report (looked up only for IPs that look bad, cached for a week)."""
+
+    __tablename__ = "ip_intel"
+
+    ip: Mapped[str] = mapped_column(INET, primary_key=True)
+    country: Mapped[str | None] = mapped_column(String(8))
+    asn: Mapped[int | None] = mapped_column(Integer)
+    asn_org: Mapped[str | None] = mapped_column(Text)
+    geo_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    abuse_score: Mapped[int | None] = mapped_column(SmallInteger)  # confidence, 0-100
+    abuse_reports: Mapped[int | None] = mapped_column(Integer)
+    abuse_users: Mapped[int | None] = mapped_column(Integer)  # distinct reporters
+    abuse_last_reported: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    abuse_usage: Mapped[str | None] = mapped_column(Text)  # "Data Center/Web Hosting/Transit"
+    abuse_isp: Mapped[str | None] = mapped_column(Text)
+    abuse_domain: Mapped[str | None] = mapped_column(Text)
+    abuse_is_tor: Mapped[bool | None] = mapped_column(Boolean)
+    abuse_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

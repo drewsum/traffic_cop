@@ -37,7 +37,9 @@ ENV TCOP_WEB_DIST_DIR=/app/web-dist
 ARG GIT_SHA=dev
 ENV TCOP_GIT_SHA=$GIT_SHA
 
-RUN useradd --system --uid 10001 tcop
+# /geoip holds the downloaded GeoIP databases. Owned by tcop so a new named volume mounted
+# there starts out writable by it (Docker copies the ownership into the empty volume).
+RUN useradd --system --uid 10001 tcop && mkdir /geoip && chown tcop /geoip
 USER tcop
 EXPOSE 8000
 CMD ["tcop", "api"]

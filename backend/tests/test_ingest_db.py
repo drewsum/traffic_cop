@@ -158,6 +158,7 @@ def test_retention_deletes_only_rows_past_the_cutoff(db):
         "requests": 2,
         "security_events": 0,
         "exposure_events": 0,
+        "ip_intel": 0,
     }
 
 

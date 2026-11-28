@@ -1,0 +1,3 @@
+{"cidr":"11.6.0.0/20","sblid":"SBL000001","rir":"ripencc"}
+{"cidr":"11.7.0.0/24","sblid":"SBL000002","rir":"arin"}
+{"type":"metadata","timestamp":1764000000,"size":2,"records":2,"copyright":"synthetic"}

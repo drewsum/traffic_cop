@@ -17,6 +17,12 @@ BATCH = 10_000
 # Table -> its time column. Names are fixed here, never user input.
 TRAFFIC_TABLES = {"requests": "minute", "security_events": "at"}
 HISTORY_TABLES = {"exposure_events": "at"}
+# What's known about IPs not looked up for that long (looked up again if they come back).
+_STALE_INTEL = text("""
+    DELETE FROM ip_intel
+    WHERE coalesce(geo_at, abuse_checked_at) < :cutoff
+      AND (abuse_checked_at IS NULL OR abuse_checked_at < :cutoff)
+""")
 
 
 def delete_before(table: str, column: str, cutoff: datetime, batch: int = BATCH) -> int:
@@ -40,6 +46,8 @@ def purge(settings: Settings, now: datetime | None = None) -> dict[str, int]:
     deleted = {table: delete_before(table, col, cutoff) for table, col in TRAFFIC_TABLES.items()}
     history = now - timedelta(days=settings.finding_retention_days)
     deleted |= {table: delete_before(table, col, history) for table, col in HISTORY_TABLES.items()}
+    with get_sessionmaker()() as session, session.begin():
+        deleted["ip_intel"] = session.execute(_STALE_INTEL, {"cutoff": history}).rowcount
     return deleted
 
 

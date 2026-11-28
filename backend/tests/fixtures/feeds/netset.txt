@@ -1,0 +1,16 @@
+#
+# synthetic feed in FireHOL netset / plain list format
+#
+0.0.0.0/8
+10.0.0.0/8
+192.168.0.0/16
+127.0.0.1
+11.1.1.5/24
+11.2.0.0/16
+11.3.3.3
+11.3.3.3
+16.0.0.0/4
+not-an-ip
+2a0f:f000::/32
+11.4.4.4 ; trailing comment
+11.5.5.5	# tab and comment
