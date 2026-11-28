@@ -17,6 +17,10 @@ x-tcop-env: &tcop-env
   TCOP_CF_TUNNEL_IDS: ${TCOP_CF_TUNNEL_IDS:-}
   TCOP_CF_BLOCK_LIST_ID: ${TCOP_CF_BLOCK_LIST_ID:-}
   TCOP_POLL_SECONDS: ${TCOP_POLL_SECONDS:-}
+  TCOP_DOCKER_URL: ${TCOP_DOCKER_URL:-http://docker-proxy:2375}
+  TCOP_NAS_HOST: ${TCOP_NAS_HOST:-}
+  TCOP_LAN_SCAN_PORTS: ${TCOP_LAN_SCAN_PORTS:-}
+  TCOP_WAN_CHECK: ${TCOP_WAN_CHECK:-}
   TCOP_RETENTION_DAYS: ${TCOP_RETENTION_DAYS:-}
   TCOP_FINDING_RETENTION_DAYS: ${TCOP_FINDING_RETENTION_DAYS:-}
   TCOP_APPRISE_URLS: ${TCOP_APPRISE_URLS:-}
@@ -112,6 +116,27 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      docker-proxy:
+        condition: service_started
+
+  # Lets the watcher list containers, and nothing else, without the Docker socket in the app:
+  # GET /containers/* is allowed, every other call (and any POST) is refused. Not published;
+  # only this stack's containers can reach it.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    environment:
+      CONTAINERS: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+    logging: *logging
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/run, /tmp]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 64m
 
   # A pg_dump every TCOP_BACKUP_INTERVAL_HOURS into <TCOP_DATA_DIR>/backups. Starts as root
   # only to hand that directory to the tcop user, then runs as it.

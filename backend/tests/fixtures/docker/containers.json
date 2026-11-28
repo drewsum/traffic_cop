@@ -1,0 +1,397 @@
+[
+  {
+    "Id": "0101010101010101010101010101010101010101010101010101010101010101",
+    "Names": [
+      "/ix-immich-server-1"
+    ],
+    "Image": "ghcr.io/immich-app/immich-server:v2.3.1",
+    "ImageID": "sha256:6565656565656565656565656565656565656565656565656565656565656565",
+    "Command": "/entrypoint.sh",
+    "Created": 1795763207,
+    "Ports": [
+      {
+        "IP": "0.0.0.0",
+        "PrivatePort": 2283,
+        "PublicPort": 32770,
+        "Type": "tcp"
+      },
+      {
+        "IP": "::",
+        "PrivatePort": 2283,
+        "PublicPort": 32770,
+        "Type": "tcp"
+      }
+    ],
+    "Labels": {
+      "com.docker.compose.project": "ix-immich",
+      "com.docker.compose.service": "immich-server"
+    },
+    "State": "running",
+    "Status": "Up 11 days (healthy)",
+    "HostConfig": {
+      "NetworkMode": "ix-immich_default"
+    },
+    "NetworkSettings": {
+      "Networks": {
+        "ix-immich_default": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": null,
+          "MacAddress": "02:42:ac:10:05:01",
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "3333333333333333333333333333333333333333333333333333333333333333",
+          "EndpointID": "4747474747474747474747474747474747474747474747474747474747474747",
+          "Gateway": "172.16.5.1",
+          "IPAddress": "172.16.5.3",
+          "IPPrefixLen": 24,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "ix-immich-server-1",
+            "immich-server",
+            "010101010101"
+          ]
+        }
+      }
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "0202020202020202020202020202020202020202020202020202020202020202",
+    "Names": [
+      "/ix-immich-family-server-1"
+    ],
+    "Image": "ghcr.io/immich-app/immich-server:v2.3.1",
+    "ImageID": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "Command": "/entrypoint.sh",
+    "Created": 1795676807,
+    "Ports": [
+      {
+        "IP": "0.0.0.0",
+        "PrivatePort": 2283,
+        "PublicPort": 32771,
+        "Type": "tcp"
+      },
+      {
+        "IP": "::",
+        "PrivatePort": 2283,
+        "PublicPort": 32771,
+        "Type": "tcp"
+      }
+    ],
+    "Labels": {
+      "com.docker.compose.project": "ix-immich-family",
+      "com.docker.compose.service": "immich-server"
+    },
+    "State": "running",
+    "Status": "Up 11 days (healthy)",
+    "HostConfig": {
+      "NetworkMode": "ix-immich-family_default"
+    },
+    "NetworkSettings": {
+      "Networks": {
+        "ix-immich-family_default": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": null,
+          "MacAddress": "02:42:ac:10:05:02",
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "3434343434343434343434343434343434343434343434343434343434343434",
+          "EndpointID": "4848484848484848484848484848484848484848484848484848484848484848",
+          "Gateway": "172.16.5.1",
+          "IPAddress": "172.16.6.3",
+          "IPPrefixLen": 24,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "ix-immich-family-server-1",
+            "immich-server",
+            "020202020202"
+          ]
+        }
+      }
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "0303030303030303030303030303030303030303030303030303030303030303",
+    "Names": [
+      "/camaro-web-1"
+    ],
+    "Image": "nginx:1.29-alpine",
+    "ImageID": "sha256:6767676767676767676767676767676767676767676767676767676767676767",
+    "Command": "/entrypoint.sh",
+    "Created": 1795590407,
+    "Ports": [
+      {
+        "IP": "0.0.0.0",
+        "PrivatePort": 80,
+        "PublicPort": 8092,
+        "Type": "tcp"
+      },
+      {
+        "IP": "::",
+        "PrivatePort": 80,
+        "PublicPort": 8092,
+        "Type": "tcp"
+      }
+    ],
+    "Labels": {
+      "com.docker.compose.project": "camaro",
+      "com.docker.compose.service": "web"
+    },
+    "State": "running",
+    "Status": "Up 2 days",
+    "HostConfig": {
+      "NetworkMode": "camaro_default"
+    },
+    "NetworkSettings": {
+      "Networks": {
+        "camaro_default": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": null,
+          "MacAddress": "02:42:ac:10:05:03",
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "3535353535353535353535353535353535353535353535353535353535353535",
+          "EndpointID": "4949494949494949494949494949494949494949494949494949494949494949",
+          "Gateway": "172.16.5.1",
+          "IPAddress": "172.16.7.2",
+          "IPPrefixLen": 24,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "camaro-web-1",
+            "web",
+            "030303030303"
+          ]
+        }
+      }
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "0404040404040404040404040404040404040404040404040404040404040404",
+    "Names": [
+      "/photo-home-web-1"
+    ],
+    "Image": "nginx:1.29-alpine",
+    "ImageID": "sha256:6868686868686868686868686868686868686868686868686868686868686868",
+    "Command": "/entrypoint.sh",
+    "Created": 1795504007,
+    "Ports": [
+      {
+        "IP": "0.0.0.0",
+        "PrivatePort": 80,
+        "PublicPort": 40080,
+        "Type": "tcp"
+      },
+      {
+        "IP": "::",
+        "PrivatePort": 80,
+        "PublicPort": 40080,
+        "Type": "tcp"
+      }
+    ],
+    "Labels": {
+      "com.docker.compose.project": "photo-home",
+      "com.docker.compose.service": "web"
+    },
+    "State": "running",
+    "Status": "Up 9 days",
+    "HostConfig": {
+      "NetworkMode": "photo-home_default"
+    },
+    "NetworkSettings": {
+      "Networks": {
+        "photo-home_default": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": null,
+          "MacAddress": "02:42:ac:10:05:04",
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "3636363636363636363636363636363636363636363636363636363636363636",
+          "EndpointID": "4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a",
+          "Gateway": "172.16.5.1",
+          "IPAddress": "172.16.8.2",
+          "IPPrefixLen": 24,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "photo-home-web-1",
+            "web",
+            "040404040404"
+          ]
+        }
+      }
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "0505050505050505050505050505050505050505050505050505050505050505",
+    "Names": [
+      "/satdump-web-1"
+    ],
+    "Image": "ghcr.io/example/satdump-web:1.4",
+    "ImageID": "sha256:6969696969696969696969696969696969696969696969696969696969696969",
+    "Command": "/entrypoint.sh",
+    "Created": 1795417607,
+    "Ports": [],
+    "Labels": {
+      "com.docker.compose.project": "satdump",
+      "com.docker.compose.service": "web"
+    },
+    "State": "exited",
+    "Status": "Exited (137) 3 hours ago",
+    "HostConfig": {
+      "NetworkMode": "satdump_default"
+    },
+    "NetworkSettings": {
+      "Networks": {
+        "satdump_default": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": null,
+          "MacAddress": "02:42:ac:10:05:05",
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "3737373737373737373737373737373737373737373737373737373737373737",
+          "EndpointID": "4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b",
+          "Gateway": "172.16.5.1",
+          "IPAddress": "",
+          "IPPrefixLen": 24,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": null
+        }
+      }
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "0606060606060606060606060606060606060606060606060606060606060606",
+    "Names": [
+      "/ix-cloudflared-photos-1"
+    ],
+    "Image": "cloudflare/cloudflared:2026.11.0",
+    "ImageID": "sha256:6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a6a",
+    "Command": "/entrypoint.sh",
+    "Created": 1795331207,
+    "Ports": [],
+    "Labels": {
+      "com.docker.compose.project": "ix-cloudflared",
+      "com.docker.compose.service": "cloudflared"
+    },
+    "State": "running",
+    "Status": "Up 11 days",
+    "HostConfig": {
+      "NetworkMode": "ix-cloudflared-photos_default"
+    },
+    "NetworkSettings": {
+      "Networks": {
+        "ix-cloudflared-photos_default": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": null,
+          "MacAddress": "02:42:ac:10:05:06",
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "3838383838383838383838383838383838383838383838383838383838383838",
+          "EndpointID": "4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c",
+          "Gateway": "172.16.5.1",
+          "IPAddress": "172.16.9.2",
+          "IPPrefixLen": 24,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "ix-cloudflared-photos-1",
+            "cloudflared",
+            "060606060606"
+          ]
+        }
+      }
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "0707070707070707070707070707070707070707070707070707070707070707",
+    "Names": [
+      "/ix-plex-1"
+    ],
+    "Image": "plexinc/pms-docker:1.42.2",
+    "ImageID": "sha256:6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b",
+    "Command": "/entrypoint.sh",
+    "Created": 1795244807,
+    "Ports": [
+      {
+        "IP": "0.0.0.0",
+        "PrivatePort": 32400,
+        "PublicPort": 32400,
+        "Type": "tcp"
+      },
+      {
+        "IP": "::",
+        "PrivatePort": 32400,
+        "PublicPort": 32400,
+        "Type": "tcp"
+      },
+      {
+        "IP": "0.0.0.0",
+        "PrivatePort": 1900,
+        "PublicPort": 1900,
+        "Type": "udp"
+      },
+      {
+        "IP": "::",
+        "PrivatePort": 1900,
+        "PublicPort": 1900,
+        "Type": "udp"
+      }
+    ],
+    "Labels": {
+      "com.docker.compose.project": "ix",
+      "com.docker.compose.service": "plex"
+    },
+    "State": "running",
+    "Status": "Up 4 days (healthy)",
+    "HostConfig": {
+      "NetworkMode": "ix-plex_default"
+    },
+    "NetworkSettings": {
+      "Networks": {
+        "ix-plex_default": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": null,
+          "MacAddress": "02:42:ac:10:05:07",
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "3939393939393939393939393939393939393939393939393939393939393939",
+          "EndpointID": "4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d",
+          "Gateway": "172.16.5.1",
+          "IPAddress": "172.16.10.2",
+          "IPPrefixLen": 24,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "ix-plex-1",
+            "plex",
+            "070707070707"
+          ]
+        }
+      }
+    },
+    "Mounts": []
+  }
+]

@@ -1,0 +1,131 @@
+{
+  "result": [
+    {
+      "id": "00000000000000000000000000000001",
+      "name": "camaro.example.com",
+      "type": "CNAME",
+      "content": "00000000-0000-4000-8000-000000000002.cfargotunnel.com",
+      "proxiable": true,
+      "proxied": true,
+      "ttl": 1,
+      "settings": {
+        "flatten_cname": false
+      },
+      "meta": {},
+      "comment": null,
+      "tags": [],
+      "created_on": "2026-11-17T16:08:23.007101Z",
+      "modified_on": "2026-11-17T16:08:23.007101Z"
+    },
+    {
+      "id": "00000000000000000000000000000002",
+      "name": "family-media.example.com",
+      "type": "CNAME",
+      "content": "00000000-0000-4000-8000-000000000003.cfargotunnel.com",
+      "proxiable": true,
+      "proxied": true,
+      "ttl": 1,
+      "settings": {
+        "flatten_cname": false
+      },
+      "meta": {},
+      "comment": null,
+      "tags": [],
+      "created_on": "2026-11-17T16:08:23.007101Z",
+      "modified_on": "2026-11-17T16:08:23.007101Z"
+    },
+    {
+      "id": "00000000000000000000000000000003",
+      "name": "photos.example.com",
+      "type": "CNAME",
+      "content": "00000000-0000-4000-8000-000000000004.cfargotunnel.com",
+      "proxiable": true,
+      "proxied": true,
+      "ttl": 1,
+      "settings": {
+        "flatten_cname": false
+      },
+      "meta": {},
+      "comment": null,
+      "tags": [],
+      "created_on": "2026-11-17T16:08:23.007101Z",
+      "modified_on": "2026-11-17T16:08:23.007101Z"
+    },
+    {
+      "id": "00000000000000000000000000000004",
+      "name": "photohome.example.com",
+      "type": "CNAME",
+      "content": "00000000-0000-4000-8000-000000000005.cfargotunnel.com",
+      "proxiable": true,
+      "proxied": true,
+      "ttl": 1,
+      "settings": {
+        "flatten_cname": false
+      },
+      "meta": {},
+      "comment": null,
+      "tags": [],
+      "created_on": "2026-11-17T16:08:23.007101Z",
+      "modified_on": "2026-11-17T16:08:23.007101Z"
+    },
+    {
+      "id": "00000000000000000000000000000005",
+      "name": "sat.example.com",
+      "type": "CNAME",
+      "content": "00000000-0000-4000-8000-000000000006.cfargotunnel.com",
+      "proxiable": true,
+      "proxied": true,
+      "ttl": 1,
+      "settings": {
+        "flatten_cname": false
+      },
+      "meta": {},
+      "comment": null,
+      "tags": [],
+      "created_on": "2026-11-17T16:08:23.007101Z",
+      "modified_on": "2026-11-17T16:08:23.007101Z"
+    },
+    {
+      "id": "00000000000000000000000000000006",
+      "name": "old.example.com",
+      "type": "CNAME",
+      "content": "00000000-0000-4000-8000-000000000009.cfargotunnel.com",
+      "proxiable": true,
+      "proxied": true,
+      "ttl": 1,
+      "settings": {
+        "flatten_cname": false
+      },
+      "meta": {},
+      "comment": null,
+      "tags": [],
+      "created_on": "2026-11-17T16:08:23.007101Z",
+      "modified_on": "2026-11-17T16:08:23.007101Z"
+    },
+    {
+      "id": "00000000000000000000000000000063",
+      "name": "example.com",
+      "type": "A",
+      "content": "203.0.113.50",
+      "proxiable": true,
+      "proxied": true,
+      "ttl": 1,
+      "settings": {},
+      "meta": {},
+      "comment": null,
+      "tags": [],
+      "created_on": "2024-10-06T01:00:36.316110Z",
+      "modified_on": "2024-10-06T01:00:36.316110Z"
+    }
+  ],
+  "success": true,
+  "errors": [],
+  "messages": [],
+  "result_info": {
+    "page": 1,
+    "per_page": 100,
+    "count": 7,
+    "total_count": 7,
+    "total_pages": 1
+  }
+}

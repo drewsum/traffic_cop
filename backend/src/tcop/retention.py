@@ -1,6 +1,6 @@
 """Daily cleanup: traffic older than TCOP_RETENTION_DAYS is deleted, in batches so no single
 statement holds locks for long. (Findings and exposure history, kept for
-TCOP_FINDING_RETENTION_DAYS, join this job when they exist.)"""
+TCOP_FINDING_RETENTION_DAYS, are cleaned up here too.)"""
 
 import logging
 from datetime import UTC, datetime, timedelta
@@ -16,6 +16,7 @@ log = logging.getLogger(__name__)
 BATCH = 10_000
 # Table -> its time column. Names are fixed here, never user input.
 TRAFFIC_TABLES = {"requests": "minute", "security_events": "at"}
+HISTORY_TABLES = {"exposure_events": "at"}
 
 
 def delete_before(table: str, column: str, cutoff: datetime, batch: int = BATCH) -> int:
@@ -34,8 +35,12 @@ def delete_before(table: str, column: str, cutoff: datetime, batch: int = BATCH)
 
 
 def purge(settings: Settings, now: datetime | None = None) -> dict[str, int]:
-    cutoff = (now or datetime.now(UTC)) - timedelta(days=settings.retention_days)
-    return {table: delete_before(table, col, cutoff) for table, col in TRAFFIC_TABLES.items()}
+    now = now or datetime.now(UTC)
+    cutoff = now - timedelta(days=settings.retention_days)
+    deleted = {table: delete_before(table, col, cutoff) for table, col in TRAFFIC_TABLES.items()}
+    history = now - timedelta(days=settings.finding_retention_days)
+    deleted |= {table: delete_before(table, col, history) for table, col in HISTORY_TABLES.items()}
+    return deleted
 
 
 async def run(settings: Settings) -> None:
@@ -45,6 +50,7 @@ async def run(settings: Settings) -> None:
     health.record(
         "retention",
         "ok",
-        f"Deleted {sum(deleted.values())} rows older than {settings.retention_days} days.",
+        f"Deleted {sum(deleted.values())} old rows (traffic past {settings.retention_days} "
+        f"days, history past {settings.finding_retention_days}).",
         details=deleted,
     )

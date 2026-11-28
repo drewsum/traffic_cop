@@ -42,6 +42,19 @@ class Settings(BaseSettings):
     # How often traffic is pulled from Cloudflare, in seconds.
     poll_seconds: int = Field(default=300, ge=60)
 
+    # --- Exposure (docs/exposure.md) ----------------------------------------------------
+    # The docker-socket-proxy sidecar (read-only, containers only), for mapping each tunnel
+    # hostname to its container. Unset: no container mapping.
+    docker_url: str | None = None
+    # The NAS's own LAN address: ingress services pointing at it are matched to published
+    # container ports, and it's the target of the daily LAN port scan. Unset: no scan.
+    nas_host: str | None = None
+    # Ports for the LAN scan, comma separated, ranges allowed ("22,80,8000-8100"). Blank: a
+    # built-in list of common service ports. Published container ports are always added.
+    lan_scan_ports: str = ""
+    # Ask Shodan InternetDB which ports the internet sees open on the WAN IP, every 6 hours.
+    wan_check: bool = True
+
     # --- Retention ---
     retention_days: int = Field(default=30, ge=1, le=31)
     finding_retention_days: int = Field(default=365, ge=1)
@@ -80,13 +93,21 @@ class Settings(BaseSettings):
     watcher_tick_seconds: float = Field(default=10.0, gt=0)
 
     @field_validator(
-        "cf_account_id", "cf_zone_ids", "cf_tunnel_ids", "cf_block_list_id", mode="before"
+        "cf_account_id",
+        "cf_zone_ids",
+        "cf_tunnel_ids",
+        "cf_block_list_id",
+        "docker_url",
+        "nas_host",
+        "lan_scan_ports",
+        mode="before",
     )
     @classmethod
     def _drop_comments(cls, value, info: ValidationInfo):
         """Docker's env_file reads `NAME= # note` as the value "# note"; treat it as blank."""
         if isinstance(value, str) and value.strip().startswith("#"):
-            return "" if info.field_name in ("cf_zone_ids", "cf_tunnel_ids") else None
+            blank = ("cf_zone_ids", "cf_tunnel_ids", "lan_scan_ports")
+            return "" if info.field_name in blank else None
         return value
 
     @property

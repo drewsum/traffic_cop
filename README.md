@@ -3,7 +3,9 @@
 Watches who reaches the NAS from the internet. Every exposed service sits behind a
 Cloudflare Tunnel, so Traffic Cop reads its data from Cloudflare:
 
-- **Exposure**: each tunnel hostname, the `host:port` it forwards to, and the container behind it
+- **Exposure**: each tunnel hostname, the `host:port` it forwards to and the container behind
+  it, stale DNS, ports open on the LAN without a tunnel, and anything open on the WAN IP
+  ([docs/exposure.md](docs/exposure.md))
 - **Traffic**: 30 days of requests per minute (client IP, country, host, path, status, bytes)
 - **Threats**: threat feeds plus detection rules (exploit probes, scanners, brute force, ...),
   turned into findings, email alerts and a blocklist
@@ -19,8 +21,10 @@ milestones on GitHub hold the plan.
 | `web/` | React + Vite + TypeScript UI, served by the API in production |
 | `deploy/portainer-compose.yml` | The server stack Portainer deploys |
 | `docker-compose.yml` | The dev stack |
+| `docs/` | [Cloudflare](docs/cloudflare.md), [exposure](docs/exposure.md) |
 
-One image runs every role: `tcop migrate | api | watcher | backup | restore`.
+One image runs every role: `tcop migrate | api | watcher | backup | restore`. A
+`docker-socket-proxy` sidecar gives the watcher read-only access to the container list.
 
 ## Run it locally
 

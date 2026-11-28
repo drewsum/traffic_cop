@@ -12,6 +12,7 @@ x-app: &app
       required: false
   environment:
     TCOP_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    TCOP_DOCKER_URL: ${TCOP_DOCKER_URL:-http://docker-proxy:2375}
   restart: unless-stopped
 
 services:
@@ -64,6 +65,19 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+  # Read-only Docker API for the watcher: listing containers only.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    environment:
+      CONTAINERS: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs: [/run, /tmp]
+    cap_drop: [ALL]
+    restart: unless-stopped
 
   web:
     image: node:24-slim

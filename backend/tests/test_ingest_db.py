@@ -157,6 +157,7 @@ def test_retention_deletes_only_rows_past_the_cutoff(db):
     assert purge(get_settings(), datetime(2026, 11, 29, tzinfo=UTC)) == {
         "requests": 2,
         "security_events": 0,
+        "exposure_events": 0,
     }
 
 

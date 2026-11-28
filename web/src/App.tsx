@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { api, UNAUTHORIZED_EVENT } from "./api";
+import { Exposure } from "./Exposure";
 import { Login } from "./Login";
 import { useRoute, type Route } from "./util";
 
@@ -23,6 +24,7 @@ function Page({ route }: { route: Route }) {
       </p>
     );
   }
+  if (section === "exposure") return <Exposure />;
   // Each page lands with its milestone (M6); until then, say so.
   return (
     <div className="card">

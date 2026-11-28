@@ -1,0 +1,127 @@
+{
+  "00000000-0000-4000-8000-000000000002": {
+    "success": true,
+    "errors": [],
+    "messages": [],
+    "result": {
+      "tunnel_id": "00000000-0000-4000-8000-000000000002",
+      "version": 1,
+      "config": {
+        "ingress": [
+          {
+            "service": "http://192.168.1.10:8092",
+            "hostname": "camaro.example.com"
+          },
+          {
+            "service": "http_status:404"
+          }
+        ],
+        "warp-routing": {
+          "enabled": false
+        }
+      },
+      "source": "cloudflare",
+      "created_at": "2026-11-17T16:08:22.304374Z"
+    }
+  },
+  "00000000-0000-4000-8000-000000000003": {
+    "success": true,
+    "errors": [],
+    "messages": [],
+    "result": {
+      "tunnel_id": "00000000-0000-4000-8000-000000000003",
+      "version": 1,
+      "config": {
+        "ingress": [
+          {
+            "service": "http://192.168.1.10:32771",
+            "hostname": "family-media.example.com"
+          },
+          {
+            "service": "http_status:404"
+          }
+        ],
+        "warp-routing": {
+          "enabled": false
+        }
+      },
+      "source": "cloudflare",
+      "created_at": "2026-11-17T16:08:22.304374Z"
+    }
+  },
+  "00000000-0000-4000-8000-000000000004": {
+    "success": true,
+    "errors": [],
+    "messages": [],
+    "result": {
+      "tunnel_id": "00000000-0000-4000-8000-000000000004",
+      "version": 1,
+      "config": {
+        "ingress": [
+          {
+            "service": "http://192.168.1.10:32770",
+            "hostname": "photos.example.com"
+          },
+          {
+            "service": "http_status:404"
+          }
+        ],
+        "warp-routing": {
+          "enabled": false
+        }
+      },
+      "source": "cloudflare",
+      "created_at": "2026-11-17T16:08:22.304374Z"
+    }
+  },
+  "00000000-0000-4000-8000-000000000005": {
+    "success": true,
+    "errors": [],
+    "messages": [],
+    "result": {
+      "tunnel_id": "00000000-0000-4000-8000-000000000005",
+      "version": 1,
+      "config": {
+        "ingress": [
+          {
+            "service": "http://192.168.1.10:40080",
+            "hostname": "photohome.example.com"
+          },
+          {
+            "service": "http_status:404"
+          }
+        ],
+        "warp-routing": {
+          "enabled": false
+        }
+      },
+      "source": "cloudflare",
+      "created_at": "2026-11-17T16:08:22.304374Z"
+    }
+  },
+  "00000000-0000-4000-8000-000000000006": {
+    "success": true,
+    "errors": [],
+    "messages": [],
+    "result": {
+      "tunnel_id": "00000000-0000-4000-8000-000000000006",
+      "version": 1,
+      "config": {
+        "ingress": [
+          {
+            "service": "http://192.168.1.10:40081",
+            "hostname": "sat.example.com"
+          },
+          {
+            "service": "http_status:404"
+          }
+        ],
+        "warp-routing": {
+          "enabled": false
+        }
+      },
+      "source": "cloudflare",
+      "created_at": "2026-11-17T16:08:22.304374Z"
+    }
+  }
+}

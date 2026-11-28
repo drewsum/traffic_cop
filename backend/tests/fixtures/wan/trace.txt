@@ -1,0 +1,16 @@
+fl=123f45
+h=1.1.1.1
+ip=203.0.113.7
+ts=1795849607.123
+visit_scheme=https
+uag=python-httpx/0.28.1
+colo=ORD
+sliver=none
+http=http/1.1
+loc=US
+tls=TLSv1.3
+sni=off
+warp=off
+gateway=off
+rbi=off
+kex=X25519

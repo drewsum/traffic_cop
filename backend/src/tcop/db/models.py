@@ -5,6 +5,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     DateTime,
     Float,
     Index,
@@ -115,3 +116,100 @@ class SyncCursor(Base):
     dataset: Mapped[str] = mapped_column(String(32), primary_key=True)
     synced_until: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class AppState(Base):
+    """Small bits of state the watcher keeps between runs (the last WAN check, which
+    inventories have taken their first baseline)."""
+
+    __tablename__ = "app_state"
+
+    name: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[dict] = mapped_column(JSONB)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Tunnel(Base):
+    """A Cloudflare Tunnel in the account. Deleted tunnels stay, inactive."""
+
+    __tablename__ = "tunnels"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    name: Mapped[str] = mapped_column(Text)
+    # Cloudflare's: healthy | degraded | down | inactive. "deleted" once it's gone.
+    status: Mapped[str] = mapped_column(String(16))
+    connections: Mapped[int] = mapped_column(Integer)
+    config_src: Mapped[str] = mapped_column(String(16))  # cloudflare (dashboard) | local
+    first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    active: Mapped[bool] = mapped_column(Boolean)
+
+
+class Hostname(Base):
+    """A public hostname: a tunnel ingress rule, a DNS record pointing at a tunnel, or both.
+    One row per hostname and path rule ("" for none)."""
+
+    __tablename__ = "hostnames"
+    __table_args__ = (UniqueConstraint("hostname", "path", name="uq_hostnames"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    hostname: Mapped[str] = mapped_column(Text)
+    path: Mapped[str] = mapped_column(Text)
+    tunnel_id: Mapped[str | None] = mapped_column(String(36))
+    service: Mapped[str | None] = mapped_column(Text)  # http://192.168.1.10:8080
+    in_ingress: Mapped[bool] = mapped_column(Boolean)
+    in_dns: Mapped[bool] = mapped_column(Boolean)
+    dns_tunnel_id: Mapped[str | None] = mapped_column(String(36))  # the CNAME's tunnel
+    container_name: Mapped[str | None] = mapped_column(Text)
+    container_image: Mapped[str | None] = mapped_column(Text)
+    container_status: Mapped[str | None] = mapped_column(Text)
+    first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    active: Mapped[bool] = mapped_column(Boolean)
+
+
+class LanPort(Base):
+    """A port open on the NAS: published by a running container, found by the LAN scan, or
+    both."""
+
+    __tablename__ = "lan_ports"
+    __table_args__ = (UniqueConstraint("port", "proto", name="uq_lan_ports"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    port: Mapped[int] = mapped_column(Integer)
+    proto: Mapped[str] = mapped_column(String(3))  # tcp | udp
+    via_docker: Mapped[bool] = mapped_column(Boolean)
+    via_scan: Mapped[bool] = mapped_column(Boolean)
+    open: Mapped[bool] = mapped_column(Boolean)
+    container_name: Mapped[str | None] = mapped_column(Text)
+    container_image: Mapped[str | None] = mapped_column(Text)
+    first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class WanPort(Base):
+    """A port Shodan InternetDB has seen open on the WAN IP."""
+
+    __tablename__ = "wan_ports"
+
+    port: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    open: Mapped[bool] = mapped_column(Boolean)
+    first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ExposureEvent(Base):
+    """A change to the exposed surface: a hostname added or removed, a tunnel down, a port
+    opened, stale DNS found. Alerts (M7) pick up rows with no ``alerted_at``."""
+
+    __tablename__ = "exposure_events"
+    __table_args__ = (Index("ix_exposure_events_at", "at"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    kind: Mapped[str] = mapped_column(String(32))
+    severity: Mapped[str] = mapped_column(String(16))  # info | warning | critical
+    subject: Mapped[str] = mapped_column(Text)  # the hostname, tunnel or port
+    message: Mapped[str] = mapped_column(Text)
+    details: Mapped[dict | None] = mapped_column(JSONB)
+    alerted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

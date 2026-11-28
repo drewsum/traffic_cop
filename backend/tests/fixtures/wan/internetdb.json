@@ -1,0 +1,15 @@
+{
+  "cpes": [
+    "cpe:/a:plex:plex_media_server"
+  ],
+  "hostnames": [],
+  "ip": "203.0.113.7",
+  "ports": [
+    32400,
+    8443
+  ],
+  "tags": [],
+  "vulns": [
+    "CVE-2025-34158"
+  ]
+}

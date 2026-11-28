@@ -28,10 +28,14 @@ class Job:
 def jobs(settings: Settings) -> list[Job]:
     """Every periodic job, run in this order when several are due."""
     from tcop import retention
+    from tcop.exposure import jobs as exposure
     from tcop.ingest import sync
 
     return [
         Job("cloudflare", settings.poll_seconds, sync.run),
+        Job("inventory", exposure.INVENTORY_SECONDS, exposure.run_inventory),
+        Job("wan", exposure.WAN_SECONDS, exposure.run_wan),
+        Job("lan_scan", exposure.LAN_SCAN_SECONDS, exposure.run_lan_scan),
         Job("retention", 86400, retention.run),
     ]
 

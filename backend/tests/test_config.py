@@ -20,8 +20,9 @@ def test_comment_only_values_count_as_blank(monkeypatch):
     # What Docker's env_file makes of `TCOP_CF_ZONE_IDS= # comma separated`.
     monkeypatch.setenv("TCOP_CF_ZONE_IDS", "# comma separated")
     monkeypatch.setenv("TCOP_CF_BLOCK_LIST_ID", "# optional")
+    monkeypatch.setenv("TCOP_NAS_HOST", "# the NAS's LAN address")
     s = get_settings()
-    assert s.cf_zone_id_list == [] and s.cf_block_list_id is None
+    assert s.cf_zone_id_list == [] and s.cf_block_list_id is None and s.nas_host is None
 
 
 def test_retention_cannot_exceed_what_cloudflare_keeps(monkeypatch):
