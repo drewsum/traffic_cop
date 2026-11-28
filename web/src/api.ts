@@ -331,3 +331,31 @@ export const data = {
   intel: () => get<Intel>("/api/intel"),
   cursors: () => get<Cursor[]>("/api/status/cursors"),
 };
+
+export interface NotificationRow {
+  id: number;
+  kind: string;
+  title: string;
+  body: string;
+  ok: boolean;
+  error: string | null;
+  created_at: string;
+}
+
+export interface NotifyStatus {
+  configured: boolean;
+  services: number;
+  links: boolean;
+  min_verdict: string;
+  exposure: string;
+  max_per_hour: number;
+  digest: boolean;
+  digest_hour: number;
+  digest_last: string | null;
+  recent: NotificationRow[];
+}
+
+export const notifyApi = {
+  status: () => get<NotifyStatus>("/api/notify"),
+  test: () => request<{ ok: boolean; error: string | null }>("POST", "/api/notify/test"),
+};

@@ -6,6 +6,7 @@ TrueNAS host.
 """
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, SecretStr, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -112,6 +113,15 @@ class Settings(BaseSettings):
     apprise_urls: SecretStr | None = None
     # This app's address as you open it, for links in notifications (http://nas:8020).
     public_url: str | None = None
+    # Alert on findings at this verdict or worse.
+    notify_min_verdict: Literal["suspicious", "malicious"] = "suspicious"
+    # Alert on exposure changes at this severity or worse; off for none.
+    notify_exposure: Literal["info", "warning", "critical", "off"] = "info"
+    # The most messages in any hour; the rest wait and go out together.
+    notify_max_per_hour: int = Field(default=10, ge=1)
+    # A daily summary at digest_hour local time (the TZ variable).
+    notify_digest: bool = False
+    digest_hour: int = Field(default=8, ge=0, le=23)
 
     # Password for the web UI and API. Unset leaves both open to anyone on the LAN.
     admin_password: SecretStr | None = None

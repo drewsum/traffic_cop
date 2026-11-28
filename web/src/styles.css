@@ -408,3 +408,5 @@ td.st3 { color: var(--muted); }
 }
 .block { display: block; }
 .card-head .section-title { margin: 0; }
+.notifications summary { cursor: pointer; }
+.notifications pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 4px; font-family: inherit; color: var(--muted); }

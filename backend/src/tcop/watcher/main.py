@@ -27,7 +27,7 @@ class Job:
 
 def jobs(settings: Settings) -> list[Job]:
     """Every periodic job, run in this order when several are due."""
-    from tcop import retention
+    from tcop import notify, retention
     from tcop.blocklist import jobs as blocklist
     from tcop.detect import jobs as detect
     from tcop.exposure import jobs as exposure
@@ -46,6 +46,7 @@ def jobs(settings: Settings) -> list[Job]:
         Job("feeds", intel.FEEDS_SECONDS, intel.run_feeds),
         Job("abuseipdb", intel.ABUSEIPDB_SECONDS, intel.run_abuseipdb),
         Job("retention", 86400, retention.run),
+        Job("notify", notify.NOTIFY_SECONDS, notify.run),
     ]
 
 

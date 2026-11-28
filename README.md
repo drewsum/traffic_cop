@@ -19,6 +19,9 @@ Cloudflare Tunnel, so Traffic Cop reads its data from Cloudflare:
   suspicious, red malicious) with a live request ticker; the exposure inventory; a searchable
   traffic log with CSV and JSON export and a page per IP; findings with their evidence, to
   acknowledge, block or allow; the blocklist and allowlist; and the app's own health
+- **Alerts**: email (or any Apprise service) for new findings, exposure changes and health
+  problems, batched and capped per hour, plus an optional daily digest
+  ([docs/notifications.md](docs/notifications.md))
 
 Same family, stack and deploy flow as `nas_scanner` and `network_mapper`. The issues and
 milestones on GitHub hold the plan.

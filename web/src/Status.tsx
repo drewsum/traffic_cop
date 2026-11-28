@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { data } from "./api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { data, notifyApi } from "./api";
 import { ago, when } from "./util";
 
 const STATUS_CLASS: Record<string, string> = {
@@ -147,10 +147,63 @@ export function Status() {
         )}
       </section>
 
-      <section className="card">
-        <h2>Notifications</h2>
-        <p className="muted small">Email alerts arrive with the next milestone (M7), with their log and a "send test" button here.</p>
-      </section>
+      <Notifications />
     </div>
+  );
+}
+
+function Notifications() {
+  const client = useQueryClient();
+  const q = useQuery({ queryKey: ["notify"], queryFn: notifyApi.status });
+  const test = useMutation({
+    mutationFn: notifyApi.test,
+    onSettled: () => void client.invalidateQueries({ queryKey: ["notify"] }),
+  });
+  const n = q.data;
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>Notifications</h2>
+        {n?.configured && (
+          <button type="button" onClick={() => test.mutate()} disabled={test.isPending}>
+            {test.isPending ? "Sending…" : "Send a test"}
+          </button>
+        )}
+      </div>
+      {q.error && <p className="error">{q.error.message}</p>}
+      {n && !n.configured && (
+        <p className="muted small">Off. Set TCOP_APPRISE_URLS (for email, mailto://you:app-password@gmail.com) to get alerts.</p>
+      )}
+      {n?.configured && (
+        <p className="small">
+          To {n.services} service{n.services === 1 ? "" : "s"}: findings that are {n.min_verdict === "malicious" ? "malicious" : "suspicious or worse"},{" "}
+          {n.exposure === "off" ? "no exposure changes" : `exposure changes at ${n.exposure} or worse`}, and health problems; at most{" "}
+          {n.max_per_hour} an hour.{" "}
+          {n.digest ? `A daily digest at ${String(n.digest_hour).padStart(2, "0")}:00${n.digest_last ? `, last sent ${ago(n.digest_last)}` : ""}.` : "No daily digest (TCOP_NOTIFY_DIGEST)."}
+          {!n.links && <span className="muted"> Set TCOP_PUBLIC_URL so messages link back here.</span>}
+        </p>
+      )}
+      {test.data && (
+        <p className={test.data.ok ? "small" : "error small"}>{test.data.ok ? "Sent. Check your inbox." : `Failed: ${test.data.error}`}</p>
+      )}
+      {test.error && <p className="error small">{test.error.message}</p>}
+      {n && n.recent.length > 0 && (
+        <ul className="timeline notifications">
+          {n.recent.map((m) => (
+            <li key={m.id}>
+              <details>
+                <summary>
+                  <time title={when(m.created_at)}>{ago(m.created_at)}</time>
+                  <span className={m.ok ? "tag quiet" : "tag bad"}>{m.ok ? m.kind : `${m.kind} failed`}</span> {m.title}
+                </summary>
+                {m.error && <p className="error small">{m.error}</p>}
+                <pre className="small">{m.body}</pre>
+              </details>
+            </li>
+          ))}
+        </ul>
+      )}
+      {n?.configured && !n.recent.length && <p className="muted small">Nothing sent yet.</p>}
+    </section>
   );
 }
