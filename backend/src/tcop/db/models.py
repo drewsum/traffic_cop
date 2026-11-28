@@ -299,3 +299,33 @@ class Finding(Base):
     last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     reopened: Mapped[int] = mapped_column(Integer, server_default="0")
+
+
+class BlockEntry(Base):
+    """An IP or network on the blocklist: ``auto`` from a malicious finding (expiring
+    TCOP_BLOCK_TTL_DAYS after the IP was last seen) or ``manual``. Removing an auto entry by
+    hand leaves it here with ``removed_at``, so it isn't added straight back; it comes back
+    only if its finding scores again."""
+
+    __tablename__ = "blocklist"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    network: Mapped[str] = mapped_column(CIDR, unique=True)
+    source: Mapped[str] = mapped_column(String(8))  # auto | manual
+    reason: Mapped[str] = mapped_column(Text)
+    finding_id: Mapped[int | None] = mapped_column(BigInteger)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # None: never
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AllowEntry(Base):
+    """An IP or network that is never blocked or scored."""
+
+    __tablename__ = "allowlist"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    network: Mapped[str] = mapped_column(CIDR, unique=True)
+    note: Mapped[str] = mapped_column(Text, server_default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

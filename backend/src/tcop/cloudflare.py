@@ -170,6 +170,13 @@ class Cloudflare:
             raise CloudflareError(f"GET {path} failed: {_messages(body)}")
         return body.get("result") or {}
 
+    async def send(self, method: str, path: str, **kwargs: Any) -> dict:
+        """The whole answer to a REST call that changes something (or pages by cursor)."""
+        body = await self._request(method, path, **kwargs)
+        if not body.get("success", False):
+            raise CloudflareError(f"{method} {path} failed: {_messages(body)}")
+        return body
+
     async def graphql(self, query: str, variables: dict[str, Any]) -> dict:
         body = await self._request(
             "POST", "/graphql", json={"query": query, "variables": variables}

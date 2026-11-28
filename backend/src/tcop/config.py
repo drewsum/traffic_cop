@@ -93,6 +93,15 @@ class Settings(BaseSettings):
     # IPs and networks never scored, comma separated (the NAS's own WAN IP always is).
     allow_ips: str = ""
 
+    # --- Blocklist (docs/blocklist.md) --------------------------------------------------
+    # Malicious IPs stay blocklisted this many days after they were last seen.
+    block_ttl_days: float = Field(default=30.0, gt=0)
+    # Token for GET /feed/blocklist.txt?token=... (separate from the UI password). Unset:
+    # no feed. Use a long random one: openssl rand -hex 24.
+    feed_token: SecretStr | None = None
+    # Most entries to put in the Cloudflare list (the free plan allows 10,000 list items).
+    cf_block_list_max: int = Field(default=10000, ge=1)
+
     # --- Retention ---
     retention_days: int = Field(default=30, ge=1, le=31)
     finding_retention_days: int = Field(default=365, ge=1)
@@ -146,6 +155,7 @@ class Settings(BaseSettings):
         "home_countries",
         "extra_probe_paths",
         "allow_ips",
+        "feed_token",
         mode="before",
     )
     @classmethod

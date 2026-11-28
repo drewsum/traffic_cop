@@ -31,8 +31,8 @@ def db(db_env):
     with get_sessionmaker()() as s, s.begin():
         s.execute(
             text(
-                "TRUNCATE findings, requests, security_events, app_state, health, hostnames, "
-                "feeds, feed_entries, ip_intel"
+                "TRUNCATE blocklist, allowlist, findings, requests, security_events, app_state, "
+                "health, hostnames, feeds, feed_entries, ip_intel"
             )
         )
         # Mark the backfill done, so tests start from the live window unless they say not to.

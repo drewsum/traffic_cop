@@ -11,7 +11,6 @@ The first run also scores the traffic already stored, a day at a time, so past a
 show up as findings; those are marked alerted, since they're history.
 """
 
-import contextlib
 import ipaddress
 import logging
 from collections import Counter, defaultdict
@@ -21,6 +20,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from tcop import health, state
+from tcop.blocklist import store
 from tcop.config import Settings
 from tcop.db import get_sessionmaker
 from tcop.db.models import Finding, Hostname
@@ -58,24 +58,12 @@ class Setup:
             enumeration_threshold=settings.enumeration_threshold,
             spike_factor=settings.spike_factor,
         )
-        self.allow: list[Network] = []
-        for entry in (p.strip() for p in settings.allow_ips.split(",")):
-            if not entry:
-                continue
-            try:
-                self.allow.append(ipaddress.ip_network(entry, strict=False))
-            except ValueError as exc:
-                raise ValueError(f"bad TCOP_ALLOW_IPS entry {entry!r}") from exc
+        self.allow: list[Network] = store.settings_allow(settings.allow_ips)
 
 
 def allowlist(session: Session, setup: Setup) -> list[Network]:
-    """TCOP_ALLOW_IPS, plus the NAS's own WAN IP: visits from home come from it."""
-    nets = list(setup.allow)
-    wan = (state.get(session, "wan") or {}).get("ip")
-    if wan:
-        with contextlib.suppress(ValueError):
-            nets.append(ipaddress.ip_network(wan))
-    return nets
+    """The allowlist, TCOP_ALLOW_IPS, and the NAS's own WAN IP (visits from home)."""
+    return [a.network for a in store.allowed(session, setup.allow)]
 
 
 def _allowed(ip: str, nets: list[Network], cache: dict[str, bool]) -> bool:

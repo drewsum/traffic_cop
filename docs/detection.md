@@ -11,7 +11,7 @@ IP:
 
 An IP that reaches a verdict becomes a **finding**, carrying the evidence: which rules
 fired, the paths, user agents and counts behind them. A traffic spike makes a finding for
-the hostname instead. Malicious IPs are what the blocklist (M5) will be built from, and new
+the hostname instead. Malicious IPs go on the [blocklist](blocklist.md), and new
 findings are what alerts (M7) will tell you about.
 
 The `detection` health check shows how many findings are open.
@@ -45,9 +45,10 @@ The probe paths and user agents are in
 
 - **`TCOP_HOME_COUNTRIES`**: where your own visitors are (`US` or `US,CA`). Blank turns the
   home country part of `geo` off.
-- **`TCOP_ALLOW_IPS`**: IPs and networks that are never scored, comma separated. The NAS's
-  own WAN IP (from the [WAN check](exposure.md)) never is, since visits from home come from
-  it; it doesn't count towards hostname spikes either.
+- **`TCOP_ALLOW_IPS`**: IPs and networks that are never scored, comma separated, as with
+  the [allowlist](blocklist.md#the-allowlist-always-wins). The NAS's own WAN IP (from the
+  [WAN check](exposure.md)) never is, since visits from home come from it; allowed IPs don't
+  count towards hostname spikes either.
 - **`TCOP_RULE_WEIGHTS`**: multiplies a rule's points, as `rule=weight` pairs
   (`geo=0.5,volume_spike=0`). 0 turns a rule off.
 - **`TCOP_EXTRA_PROBE_PATHS`**: more probe paths for `exploit_path`, as regular

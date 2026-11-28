@@ -28,6 +28,7 @@ class Job:
 def jobs(settings: Settings) -> list[Job]:
     """Every periodic job, run in this order when several are due."""
     from tcop import retention
+    from tcop.blocklist import jobs as blocklist
     from tcop.detect import jobs as detect
     from tcop.exposure import jobs as exposure
     from tcop.ingest import sync
@@ -38,6 +39,7 @@ def jobs(settings: Settings) -> list[Job]:
         Job("geoip", intel.GEOIP_SECONDS, intel.run_geoip),
         # Right after ingest (and GeoIP), on the same interval.
         Job("detect", settings.poll_seconds, detect.run),
+        Job("blocklist", settings.poll_seconds, blocklist.run),
         Job("inventory", exposure.INVENTORY_SECONDS, exposure.run_inventory),
         Job("wan", exposure.WAN_SECONDS, exposure.run_wan),
         Job("lan_scan", exposure.LAN_SCAN_SECONDS, exposure.run_lan_scan),
