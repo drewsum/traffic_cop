@@ -59,3 +59,51 @@ export const VERDICT_CLASS: Record<string, string> = {
   malicious: "pill bad",
   suspicious: "pill warn",
 };
+
+export function Verdict({ verdict }: { verdict: string }) {
+  return <span className={verdict === "malicious" ? "tag bad" : "tag warn"}>{verdict}</span>;
+}
+
+export function IpLink({ ip }: { ip: string }) {
+  return (
+    <a className="mono" href={`#/ip/${encodeURIComponent(ip)}`}>
+      {ip}
+    </a>
+  );
+}
+
+export function RangePicker<T extends string>({
+  value,
+  onChange,
+  options = ["24h", "7d", "30d"] as T[],
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  options?: T[];
+}) {
+  return (
+    <div className="segmented" role="group" aria-label="Time range">
+      {options.map((o) => (
+        <button key={o} type="button" className={o === value ? "on" : undefined} aria-pressed={o === value} onClick={() => onChange(o)}>
+          {o}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function FindingLine({ f }: { f: { id: number; subject: string; verdict: string; summary: string; last_seen: string; kind: string } }) {
+  return (
+    <li>
+      <time title={when(f.last_seen)}>{ago(f.last_seen)}</time>
+      <a href={`#/threats/${f.id}`} className="mono">
+        {f.subject}
+      </a>
+      <Verdict verdict={f.verdict} /> <span className="muted small">{f.summary}</span>
+    </li>
+  );
+}
+
+export function statusClass(status: number) {
+  return status >= 500 ? "st5" : status >= 400 ? "st4" : status >= 300 ? "st3" : "st2";
+}

@@ -1,8 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { api, UNAUTHORIZED_EVENT } from "./api";
+import { Blocklist } from "./Blocklist";
+import { Dashboard } from "./Dashboard";
 import { Exposure } from "./Exposure";
 import { Login } from "./Login";
+import { Status } from "./Status";
+import { FindingPage, Threats } from "./Threats";
+import { IpDetail, Traffic } from "./Traffic";
 import { useRoute, type Route } from "./util";
 
 const NAV: [string, string][] = [
@@ -15,23 +20,34 @@ const NAV: [string, string][] = [
 ];
 
 function Page({ route }: { route: Route }) {
-  const section = route.parts[0] ?? "";
-  const known = NAV.find(([s]) => s === section);
-  if (!known) {
-    return (
-      <p className="muted">
-        No such page. <a href="#/">Dashboard</a>
-      </p>
-    );
+  const [section = "", id] = route.parts;
+  // Keyed by the path, so a page's local state (filters) starts over when it's reopened.
+  switch (section) {
+    case "":
+      return <Dashboard key={route.path} />;
+    case "exposure":
+      return <Exposure />;
+    case "traffic":
+      return <Traffic key={route.path} route={route} />;
+    case "ip":
+      return id ? <IpDetail key={id} ip={decodeURIComponent(id)} /> : <Traffic route={route} />;
+    case "threats":
+      return id && /^\d+$/.test(id) ? <FindingPage key={id} id={Number(id)} /> : <Threats key={route.path} route={route} />;
+    case "blocklist":
+      return <Blocklist />;
+    case "status":
+      return <Status />;
   }
-  if (section === "exposure") return <Exposure />;
-  // Each page lands with its milestone (M6); until then, say so.
   return (
-    <div className="card">
-      <h2>{known[1]}</h2>
-      <p className="muted">Coming soon.</p>
-    </div>
+    <p className="muted">
+      No such page. <a href="#/">Dashboard</a>
+    </p>
   );
+}
+
+function current(route: Route) {
+  const s = route.parts[0] ?? "";
+  return s === "ip" ? "traffic" : s;
 }
 
 export function App() {
@@ -73,7 +89,7 @@ export function App() {
               <a
                 key={section}
                 href={`#/${section}`}
-                aria-current={(route.parts[0] ?? "") === section ? "page" : undefined}
+                aria-current={current(route) === section ? "page" : undefined}
               >
                 {label}
               </a>

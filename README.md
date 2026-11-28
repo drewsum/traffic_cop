@@ -15,6 +15,10 @@ Cloudflare Tunnel, so Traffic Cop reads its data from Cloudflare:
 - **Blocklist**: malicious IPs plus your own entries, minus an allowlist, as a token-protected
   feed and optionally synced to a Cloudflare IP list that a WAF rule blocks
   ([docs/blocklist.md](docs/blocklist.md))
+- **Web UI**: a dashboard under an amber traffic-light masthead (green all clear, amber
+  suspicious, red malicious) with a live request ticker; the exposure inventory; a searchable
+  traffic log with CSV and JSON export and a page per IP; findings with their evidence, to
+  acknowledge, block or allow; the blocklist and allowlist; and the app's own health
 
 Same family, stack and deploy flow as `nas_scanner` and `network_mapper`. The issues and
 milestones on GitHub hold the plan.

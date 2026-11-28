@@ -125,7 +125,7 @@ function LanPorts({ rows }: { rows: LanPortRow[] }) {
   );
 }
 
-function Events({ rows }: { rows: ExposureEvent[] }) {
+export function Events({ rows }: { rows: ExposureEvent[] }) {
   if (!rows.length) return <p className="muted">No changes recorded yet.</p>;
   return (
     <ul className="timeline">
