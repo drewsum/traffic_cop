@@ -107,6 +107,13 @@ def test_live(client):
     assert client.get("/api/live").json()["level"] == "malicious"
 
 
+def test_the_masthead_and_dashboard_count_the_same_24_hours(client):
+    add(count=2, ago=timedelta(hours=24))  # in a partial first hour: neither counts it
+    add(count=3, ago=timedelta(hours=22))
+    live = client.get("/api/live").json()["requests_24h"]
+    assert live == client.get("/api/dashboard").json()["requests"] == 3
+
+
 def test_traffic_filters_and_paging(client):
     add(path="/.env", status=404, count=2)
     add(path="/login", status=401, host="vault.test", method="POST")

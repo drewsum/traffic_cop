@@ -13,6 +13,8 @@ def cmd_migrate(_: argparse.Namespace) -> None:
     from alembic import command
     from alembic.config import Config
 
+    # Alembic announces each of its plugins at INFO before its own logging config applies.
+    logging.getLogger("alembic.runtime.plugins").setLevel(logging.WARNING)
     command.upgrade(Config(str(ALEMBIC_INI)), "head")
 
 

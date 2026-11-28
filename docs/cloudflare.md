@@ -23,6 +23,11 @@ Create it at **My Profile → API Tokens → Create Token → Custom token**:
 Limit **Zone Resources** to the zones to watch, and **Account Resources** to your account.
 Put the token in `TCOP_CF_API_TOKEN`.
 
+Blocking is opt-in: the sync only fills a custom IP list, and nothing is blocked until you add
+the one WAF rule that blocks it (`ip.src in $traffic_cop_block`, steps in
+[blocklist.md](blocklist.md)). Without the Filter Lists permission the token can't change
+anything in your account.
+
 The **account ID** (`TCOP_CF_ACCOUNT_ID`) is on any zone's **Overview** page, in the right-hand
 column under *API*. Zone and tunnel IDs are optional: blank `TCOP_CF_ZONE_IDS` and
 `TCOP_CF_TUNNEL_IDS` mean every zone and tunnel the token can see.

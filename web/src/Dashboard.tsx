@@ -26,10 +26,12 @@ function label(t: string, range: Range) {
   return d.toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
+/** The top of the y axis: four gridline steps of a round size (1, 2, 2.5 or 5 x 10^n). */
 function niceMax(v: number) {
   if (v <= 4) return 4;
-  const p = 10 ** Math.floor(Math.log10(v));
-  const step = [1, 2, 2.5, 5, 10].find((s) => s * p * 4 >= v) ?? 10;
+  const raw = v / 4;
+  const p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].find((s) => s * p >= raw) ?? 10;
   return step * p * 4;
 }
 

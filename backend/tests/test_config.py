@@ -1,6 +1,8 @@
+from pathlib import Path
+
 import pytest
 
-from tcop.config import MissingSettingError, get_settings
+from tcop.config import MissingSettingError, Settings, get_settings
 
 
 def test_blank_values_fall_back_to_defaults(monkeypatch):
@@ -39,3 +41,21 @@ def test_require_names_the_env_var():
 def test_secrets_never_show_in_repr(monkeypatch):
     monkeypatch.setenv("TCOP_CF_API_TOKEN", "super-secret-token")
     assert "super-secret-token" not in repr(get_settings())
+
+
+# Set inside the image or by compose itself, never by the user.
+INTERNAL = {"api_host", "api_port", "web_dist_dir", "git_sha", "backup_dir", "pg_bin_dir",
+            "geoip_dir", "watcher_heartbeat_file", "watcher_tick_seconds"}  # fmt: skip
+
+
+def test_every_setting_reaches_the_server_stack_and_the_example():
+    """Portainer passes only what x-tcop-env names, so a setting missing there is silently
+    ignored on the server."""
+    root = Path(__file__).resolve().parents[2]
+    compose = (root / "deploy" / "portainer-compose.yml").read_text()
+    example = (root / ".env.example").read_text()
+    for name in set(Settings.model_fields) - INTERNAL:
+        var = f"TCOP_{name.upper()}"
+        assert f"  {var}: " in compose, f"{var} is missing from x-tcop-env"
+        if name != "database_url":  # compose builds it from the POSTGRES_* values
+            assert f"\n{var}=" in example, f"{var} is missing from .env.example"

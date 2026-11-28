@@ -56,6 +56,12 @@ def _floor(t: datetime, size: timedelta) -> datetime:
     return ORIGIN + ((t - ORIGIN) // size) * size
 
 
+def window_start(range_: str, now: datetime) -> datetime:
+    """Where a range starts: its whole buckets only, so the chart and totals agree."""
+    span, size = RANGES[range_]
+    return _floor(now - span, size) + size
+
+
 class Bucket(BaseModel):
     t: datetime
     requests: int
@@ -102,9 +108,9 @@ class Dashboard(BaseModel):
 
 @router.get("/dashboard", response_model=Dashboard)
 def dashboard(db: DB, range: Literal["24h", "7d", "30d"] = "24h") -> Dashboard:
-    span, size = RANGES[range]
+    size = RANGES[range][1]
     now = datetime.now(UTC)
-    since = _floor(now - span, size) + size
+    since = window_start(range, now)
     in_range = Request.minute >= since
 
     t = _bucket(size, Request.minute).label("bucket")
@@ -216,7 +222,8 @@ def live(db: DB) -> Live:
         ).all()
     )
     mal, sus = opens.get("malicious", 0), opens.get("suspicious", 0)
-    day = datetime.now(UTC) - timedelta(days=1)
+    # The same window as the dashboard's 24h totals.
+    day = window_start("24h", datetime.now(UTC))
     rows = db.scalars(select(Request).order_by(Request.minute.desc(), Request.id.desc()).limit(30))
     return Live(
         level="malicious" if mal else "suspicious" if sus else "clear",

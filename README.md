@@ -3,6 +3,8 @@
 Watches who reaches the NAS from the internet. Every exposed service sits behind a
 Cloudflare Tunnel, so Traffic Cop reads its data from Cloudflare:
 
+![The dashboard: the traffic-light masthead with a live request ticker, totals and requests per hour (demo data)](docs/images/dashboard.png)
+
 - **Exposure**: each tunnel hostname, the `host:port` it forwards to and the container behind
   it, stale DNS, ports open on the LAN without a tunnel, and anything open on the WAN IP
   ([docs/exposure.md](docs/exposure.md))
@@ -34,7 +36,7 @@ milestones on GitHub hold the plan.
 | `web/` | React + Vite + TypeScript UI, served by the API in production |
 | `deploy/portainer-compose.yml` | The server stack Portainer deploys |
 | `docker-compose.yml` | The dev stack |
-| `docs/` | [Cloudflare](docs/cloudflare.md), [exposure](docs/exposure.md), [threat intel](docs/intel.md), [detection](docs/detection.md), [blocklist](docs/blocklist.md) |
+| `docs/` | [Deploying](docs/deploy-portainer.md), [Cloudflare](docs/cloudflare.md), [exposure](docs/exposure.md), [threat intel](docs/intel.md), [detection](docs/detection.md), [blocklist](docs/blocklist.md), [notifications](docs/notifications.md), [backups](docs/backups.md), [security](docs/security.md) |
 
 One image runs every role: `tcop migrate | api | watcher | backup | restore`. A
 `docker-socket-proxy` sidecar gives the watcher read-only access to the container list.
@@ -70,8 +72,13 @@ uvx pre-commit install     # once: lint and unit tests on every commit
 
 ## Deploy
 
-Every push to main runs `.github/workflows/release.yml`. Once the checks pass, it builds the image, pushes
-`ghcr.io/drewsum/traffic_cop:sha-<commit>`, rewrites the tag in
+Every push to main runs `.github/workflows/release.yml`. Once the checks pass, it builds the
+image, pushes `ghcr.io/drewsum/traffic_cop:sha-<commit>`, rewrites the tag in
 `deploy/portainer-compose.yml` in a `[skip ci]` commit, and moves the `deploy` branch there.
 Portainer runs a Git stack on `refs/heads/deploy` with GitOps polling, so it redeploys only
 onto images that exist. The API pill in the UI header shows the running commit.
+
+Setting the stack up from scratch, the variables it needs and rolling back are in
+[docs/deploy-portainer.md](docs/deploy-portainer.md); backups and restoring in
+[docs/backups.md](docs/backups.md); how the containers are locked down and what leaves the NAS
+in [docs/security.md](docs/security.md).
