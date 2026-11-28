@@ -38,8 +38,8 @@ Secrets can stay outside the repo: set `TCOP_SECRETS_FILE` in `.env` to another 
 
 ## Tests
 
-The repo is private, so **tests only run locally**. GitHub Actions only builds and publishes
-the image.
+GitHub Actions runs the same checks (`.github/workflows/ci.yml`) on every pull request and
+before every release; nothing is published unless they pass. Locally:
 
 ```sh
 scripts/test.sh            # ruff, pytest (with DB tests), web lint and build
@@ -53,7 +53,7 @@ uvx pre-commit install     # once: lint and unit tests on every commit
 
 ## Deploy
 
-Every push to main runs `.github/workflows/release.yml`. It builds the image, pushes
+Every push to main runs `.github/workflows/release.yml`. Once the checks pass, it builds the image, pushes
 `ghcr.io/drewsum/traffic_cop:sha-<commit>`, rewrites the tag in
 `deploy/portainer-compose.yml` in a `[skip ci]` commit, and moves the `deploy` branch there.
 Portainer runs a Git stack on `refs/heads/deploy` with GitOps polling, so it redeploys only

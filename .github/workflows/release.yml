@@ -2,8 +2,7 @@
 # deploy/portainer-compose.yml, and moves the `deploy` branch to that commit. Portainer tracks
 # `deploy`, not main, so it only ever sees commits whose image exists.
 #
-# No tests run here: the repo is private, so tests run locally (scripts/test.sh and the
-# pre-commit hook) and Actions minutes go to the build only.
+# Nothing is published unless ci.yml's lint, tests and web build pass first.
 #
 # No loops: the tag bump is pushed with GITHUB_TOKEN (whose pushes never trigger workflows),
 # says [skip ci], and runs by github-actions[bot] are skipped anyway.
@@ -26,8 +25,14 @@ env:
   IMAGE: ghcr.io/drewsum/traffic_cop
 
 jobs:
-  publish:
+  checks:
     if: github.actor != 'github-actions[bot]'
+    uses: ./.github/workflows/ci.yml
+    with:
+      skip_image: true
+
+  publish:
+    needs: checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

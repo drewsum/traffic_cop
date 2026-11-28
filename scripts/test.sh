@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Full local test run: lint, backend unit + DB integration tests, web lint and build.
-# This repo is private, so nothing runs in GitHub Actions: run this before pushing (the
-# pre-commit hook runs the quick part of it on every commit).
+# The same checks as .github/workflows/ci.yml, before you push (the pre-commit hook runs the
+# quick part of it on every commit).
 #
 # DB tests use a separate `tcop_test` database in the compose `db` container, so your dev
 # data is never touched. The db container is started if it isn't running.

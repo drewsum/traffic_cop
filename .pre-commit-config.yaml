@@ -1,5 +1,5 @@
-# Local checks before each commit. Tests never run in GitHub Actions (private repo), so this
-# and scripts/test.sh (the full run, with DB tests) are the safety net.
+# The quick part of CI (.github/workflows/ci.yml) before each commit; scripts/test.sh is the
+# full run, with DB tests.
 # Install once: uvx pre-commit install
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
