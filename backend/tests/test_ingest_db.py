@@ -30,7 +30,7 @@ ZONE = Zone("00000000000000000000000000000001", "example.com", "Free Website")
 def db(db_env, monkeypatch):
     main(["migrate"])
     with get_sessionmaker()() as s, s.begin():
-        s.execute(text("TRUNCATE requests, security_events, sync_cursor, health"))
+        s.execute(text("TRUNCATE requests, security_events, sync_cursor, health, findings"))
     # One day of retention: the fixture's whole span, in four 6-hour chunks.
     monkeypatch.setenv("TCOP_RETENTION_DAYS", "1")
     get_settings.cache_clear()
@@ -158,6 +158,7 @@ def test_retention_deletes_only_rows_past_the_cutoff(db):
         "requests": 2,
         "security_events": 0,
         "exposure_events": 0,
+        "findings": 0,
         "ip_intel": 0,
     }
 

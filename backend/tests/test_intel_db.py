@@ -36,7 +36,7 @@ def db(db_env, monkeypatch):
         s.execute(
             text(
                 "TRUNCATE feeds, feed_entries, ip_intel, requests, security_events, app_state, "
-                "health"
+                "findings, health"
             )
         )
     monkeypatch.setenv("TCOP_INTEL_FEEDS", "none")

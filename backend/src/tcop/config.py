@@ -70,6 +70,29 @@ class Settings(BaseSettings):
     geoip_dir: str = "/geoip"
     geoip_refresh_days: float = Field(default=7.0, gt=0)
 
+    # --- Detection (docs/detection.md) ------------------------------------------------
+    # Rules score each IP over the last 24 hours; the total sets the verdict.
+    suspicious_score: int = Field(default=40, ge=1)
+    malicious_score: int = Field(default=100, ge=1)
+    # Per-rule multipliers, rule=weight, comma separated ("geo=0.5,cf_blocked=0"); 0 turns
+    # a rule off. Rules: feed_hit, scanner_ua, exploit_path, brute_force, enumeration, geo,
+    # volume_spike, unknown_host, cf_blocked.
+    rule_weights: str = ""
+    # Countries your own visitors come from, ISO codes, comma separated ("US,CA"): visits
+    # from anywhere else score a little. Blank: no home countries.
+    home_countries: str = ""
+    # More probe paths for the exploit_path rule: regular expressions, comma separated, each
+    # with optional points ("/secret-admin=50"; default 30).
+    extra_probe_paths: str = ""
+    # 401/403 responses on one hostname from one IP within 10 minutes that count as brute
+    # force, and distinct 404 paths from one IP within 10 minutes that count as enumeration.
+    brute_force_threshold: int = Field(default=10, ge=2)
+    enumeration_threshold: int = Field(default=20, ge=2)
+    # How many times its usual traffic for that hour a hostname must get to be a spike.
+    spike_factor: float = Field(default=5.0, gt=1)
+    # IPs and networks never scored, comma separated (the NAS's own WAN IP always is).
+    allow_ips: str = ""
+
     # --- Retention ---
     retention_days: int = Field(default=30, ge=1, le=31)
     finding_retention_days: int = Field(default=365, ge=1)
@@ -119,6 +142,10 @@ class Settings(BaseSettings):
         "intel_extra_feeds",
         "abuseipdb_api_key",
         "maxmind_license_key",
+        "rule_weights",
+        "home_countries",
+        "extra_probe_paths",
+        "allow_ips",
         mode="before",
     )
     @classmethod
@@ -131,6 +158,10 @@ class Settings(BaseSettings):
                 "lan_scan_ports",
                 "intel_feeds",
                 "intel_extra_feeds",
+                "rule_weights",
+                "home_countries",
+                "extra_probe_paths",
+                "allow_ips",
             )
             return "" if info.field_name in blank else None
         return value

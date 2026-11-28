@@ -151,9 +151,9 @@ def store(session: Session, ip: str, values: dict, now: datetime) -> None:
     )
 
 
-# IPs seen in the last day that look bad, worst first: on more malicious feeds, then acted
-# on by Cloudflare's security features, then busiest. Skips those looked up within CACHE.
-# (Detection scores, from M4, will rank here too.)
+# IPs seen in the last day that look bad, worst first: the highest finding score, then on
+# more malicious feeds, then acted on by Cloudflare's security features, then busiest. Skips
+# those looked up within CACHE.
 _CANDIDATES = text("""
     WITH seen AS (
         SELECT ip, sum(n) AS n FROM (
@@ -167,13 +167,15 @@ _CANDIDATES = text("""
              JOIN feeds fd ON fd.name = f.feed AND fd.kind = 'malicious'
              WHERE f.network >>= s.ip) AS feeds,
             EXISTS (SELECT 1 FROM security_events e
-                    WHERE e.ip = s.ip AND e.at >= :since) AS cf
+                    WHERE e.ip = s.ip AND e.at >= :since) AS cf,
+            (SELECT f.score FROM findings f
+             WHERE f.kind = 'ip' AND f.subject = host(s.ip)) AS score
         FROM seen s
     )
     SELECT r.ip FROM ranked r LEFT JOIN ip_intel i ON i.ip = r.ip
-    WHERE (r.feeds > 0 OR r.cf)
+    WHERE (r.feeds > 0 OR r.cf OR r.score IS NOT NULL)
       AND (i.abuse_checked_at IS NULL OR i.abuse_checked_at < :stale)
-    ORDER BY r.feeds DESC, r.cf DESC, r.n DESC, r.ip
+    ORDER BY r.score DESC NULLS LAST, r.feeds DESC, r.cf DESC, r.n DESC, r.ip
     LIMIT :limit
 """)
 

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from tcop import __version__
-from tcop.api import auth, exposure, intel, status
+from tcop.api import auth, exposure, findings, intel, status
 from tcop.api.deps import DB
 from tcop.config import get_settings
 
@@ -117,6 +117,7 @@ def create_app() -> FastAPI:
     app.include_router(status.router)
     app.include_router(exposure.router)
     app.include_router(intel.router)
+    app.include_router(findings.router)
     _mount_spa(app, settings.web_dist_dir)
     return app
 

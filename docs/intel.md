@@ -1,7 +1,7 @@
 # Threat intel
 
 What's known about each visitor beyond its requests: whether it's on a threat feed, its
-network, and (optionally) its AbuseIPDB report. The detection rules (M4) score IPs with it.
+network, and (optionally) its AbuseIPDB report. The [detection rules](detection.md) score IPs with it.
 `GET /api/ip/<ip>` shows all of it for one IP; `GET /api/intel` shows the feeds and the
 AbuseIPDB budget.
 
@@ -60,9 +60,10 @@ The `geoip` health check warns when there's no database yet or an update failed.
 
 With a free [AbuseIPDB](https://www.abuseipdb.com/account/api) key in
 `TCOP_ABUSEIPDB_API_KEY`, the watcher looks up IPs that already look bad, never every
-visitor: IPs seen in the last day that are on a malicious feed or that Cloudflare's security
-features acted on, the worst first (most feeds, then blocked, then busiest). The detection
-scores from M4 will rank here too.
+visitor: IPs seen in the last day that have a [finding](detection.md), are on a malicious
+feed, or that Cloudflare's security features acted on, the worst first (highest finding
+score, then most feeds, then blocked, then busiest). The result feeds back into the
+`feed_hit` rule.
 
 - Up to `TCOP_ABUSEIPDB_DAILY_LIMIT` (1,000, the free plan's) lookups per UTC day, counted
   in the database so a restart doesn't spend the budget twice; at most 100 every 10 minutes.

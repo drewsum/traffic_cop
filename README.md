@@ -9,6 +9,9 @@ Cloudflare Tunnel, so Traffic Cop reads its data from Cloudflare:
 - **Traffic**: 30 days of requests per minute (client IP, country, host, path, status, bytes)
 - **Threat intel**: daily IP threat feeds, each visitor's network from local GeoIP, and
   optional AbuseIPDB lookups for IPs that look bad ([docs/intel.md](docs/intel.md))
+- **Detection**: rules score every visitor over the last 24 hours (exploit probes, scanner
+  user agents, brute force, URL guessing, threat feeds, geography, traffic spikes); IPs that
+  cross a threshold become findings to acknowledge ([docs/detection.md](docs/detection.md))
 - **Threats**: detection rules (exploit probes, scanners, brute force, ...) turned into
   findings, email alerts and a blocklist
 
@@ -23,7 +26,7 @@ milestones on GitHub hold the plan.
 | `web/` | React + Vite + TypeScript UI, served by the API in production |
 | `deploy/portainer-compose.yml` | The server stack Portainer deploys |
 | `docker-compose.yml` | The dev stack |
-| `docs/` | [Cloudflare](docs/cloudflare.md), [exposure](docs/exposure.md), [threat intel](docs/intel.md) |
+| `docs/` | [Cloudflare](docs/cloudflare.md), [exposure](docs/exposure.md), [threat intel](docs/intel.md), [detection](docs/detection.md) |
 
 One image runs every role: `tcop migrate | api | watcher | backup | restore`. A
 `docker-socket-proxy` sidecar gives the watcher read-only access to the container list.

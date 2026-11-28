@@ -271,3 +271,31 @@ class IpIntel(Base):
     abuse_domain: Mapped[str | None] = mapped_column(Text)
     abuse_is_tor: Mapped[bool | None] = mapped_column(Boolean)
     abuse_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Finding(Base):
+    """An IP (or, for a traffic spike, a hostname) that crossed the suspicious score. One
+    row per subject: open until acknowledged, and reopened if it comes back and scores
+    again. ``score``, ``verdict`` and ``evidence`` are from its worst window."""
+
+    __tablename__ = "findings"
+    __table_args__ = (
+        UniqueConstraint("kind", "subject", name="uq_findings_subject"),
+        Index("ix_findings_status_last_seen", "status", "last_seen"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(8))  # ip | host
+    subject: Mapped[str] = mapped_column(Text)  # the IP or hostname
+    status: Mapped[str] = mapped_column(String(16))  # open | acknowledged
+    verdict: Mapped[str] = mapped_column(String(16))  # suspicious | malicious
+    score: Mapped[int] = mapped_column(Integer)
+    evidence: Mapped[dict] = mapped_column(JSONB)
+    opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    acked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # When it was last notified (M7). Cleared when it reopens or turns malicious.
+    alerted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    reopened: Mapped[int] = mapped_column(Integer, server_default="0")
