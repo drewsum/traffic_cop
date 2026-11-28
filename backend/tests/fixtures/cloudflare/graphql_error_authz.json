@@ -1,0 +1,19 @@
+{
+  "data": null,
+  "errors": [
+    {
+      "message": "zone '00000000000000000000000000000001' does not have access to the field 'clientasn' from the path",
+      "path": [
+        "viewer",
+        "zones",
+        "0",
+        "httpRequestsAdaptiveGroups"
+      ],
+      "extensions": {
+        "code": "authz",
+        "timestamp": "2026-11-28T06:48:21.225861324Z",
+        "ray_id": "a6176d2bfab6de75-STL"
+      }
+    }
+  ]
+}

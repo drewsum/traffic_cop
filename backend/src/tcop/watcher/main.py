@@ -26,8 +26,14 @@ class Job:
 
 
 def jobs(settings: Settings) -> list[Job]:
-    """Every periodic job. Later milestones add theirs here."""
-    return []
+    """Every periodic job, run in this order when several are due."""
+    from tcop import retention
+    from tcop.ingest import sync
+
+    return [
+        Job("cloudflare", settings.poll_seconds, sync.run),
+        Job("retention", 86400, retention.run),
+    ]
 
 
 async def tick(settings: Settings, schedule: list[Job], now: float) -> None:

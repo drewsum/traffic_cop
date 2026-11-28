@@ -1,0 +1,813 @@
+{
+  "data": {
+    "viewer": {
+      "zones": [
+        {
+          "httpRequestsAdaptiveGroups": [
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "203.0.113.1",
+                "clientRequestHTTPHost": "photohome.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/",
+                "datetimeMinute": "2026-11-27T20:48:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "GoogleMessages/20.2 facebookexternalhit/1.1 Facebot Twitterbot/1.0"
+              },
+              "sum": {
+                "edgeRequestBytes": 3250,
+                "edgeResponseBytes": 2579562
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "203.0.113.1",
+                "clientRequestHTTPHost": "photohome.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/",
+                "datetimeMinute": "2026-11-27T21:30:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "GoogleMessages/20.2 facebookexternalhit/1.1 Facebot Twitterbot/1.0"
+              },
+              "sum": {
+                "edgeRequestBytes": 3250,
+                "edgeResponseBytes": 2579873
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "203.0.113.2",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/robots.txt",
+                "datetimeMinute": "2026-11-27T23:52:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot"
+              },
+              "sum": {
+                "edgeRequestBytes": 3450,
+                "edgeResponseBytes": 1153
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "photohome.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/",
+                "datetimeMinute": "2026-11-28T00:07:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "GoogleMessages/20.2 facebookexternalhit/1.1 Facebot Twitterbot/1.0"
+              },
+              "sum": {
+                "edgeRequestBytes": 3302,
+                "edgeResponseBytes": 2579659
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "photohome.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/",
+                "datetimeMinute": "2026-11-28T00:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "GoogleMessages/20.2 facebookexternalhit/1.1 Facebot Twitterbot/1.0"
+              },
+              "sum": {
+                "edgeRequestBytes": 3303,
+                "edgeResponseBytes": 2579803
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "photohome.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/",
+                "datetimeMinute": "2026-11-28T01:13:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "GoogleMessages/20.2 facebookexternalhit/1.1 Facebot Twitterbot/1.0"
+              },
+              "sum": {
+                "edgeRequestBytes": 3303,
+                "edgeResponseBytes": 2579927
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/off_3000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3724,
+                "edgeResponseBytes": 31337
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/off_6000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3724,
+                "edgeResponseBytes": 31323
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/mid_2000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3725,
+                "edgeResponseBytes": 31958
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/mid_1500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3723,
+                "edgeResponseBytes": 30384
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/mid_5000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3724,
+                "edgeResponseBytes": 31640
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/models/charger.glb",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3731,
+                "edgeResponseBytes": 1976905
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/mid_4500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3723,
+                "edgeResponseBytes": 31644
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/off_2000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3725,
+                "edgeResponseBytes": 31950
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/off_2500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3726,
+                "edgeResponseBytes": 31640
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/off_6500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3726,
+                "edgeResponseBytes": 31331
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/models/camaro.glb",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3712,
+                "edgeResponseBytes": 4691246
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/start.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3719,
+                "edgeResponseBytes": 43242
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 2
+              },
+              "count": 2,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/off_1000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 7448,
+                "edgeResponseBytes": 60780
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/on_2000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3724,
+                "edgeResponseBytes": 31950
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/off_3500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3724,
+                "edgeResponseBytes": 31329
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/on_1500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3722,
+                "edgeResponseBytes": 30388
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/mid_6500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3724,
+                "edgeResponseBytes": 31325
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/mid_5500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3726,
+                "edgeResponseBytes": 31331
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/mid_3000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3724,
+                "edgeResponseBytes": 31333
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/mid_1000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3725,
+                "edgeResponseBytes": 30382
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/idle.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3717,
+                "edgeResponseBytes": 103424
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/mid_6000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3726,
+                "edgeResponseBytes": 31329
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/on_3500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3723,
+                "edgeResponseBytes": 31327
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/manifest.json",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3739,
+                "edgeResponseBytes": 1479
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/off_1500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3725,
+                "edgeResponseBytes": 30382
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/off_5500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3723,
+                "edgeResponseBytes": 31325
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/mid_2500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3726,
+                "edgeResponseBytes": 31640
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/on_6500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3725,
+                "edgeResponseBytes": 31335
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 2
+              },
+              "count": 2,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/off_4500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 7450,
+                "edgeResponseBytes": 63284
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/on_4000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3722,
+                "edgeResponseBytes": 31019
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/on_2500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3723,
+                "edgeResponseBytes": 31642
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/on_4500.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3722,
+                "edgeResponseBytes": 31646
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/ph/tex/leafy_grass_diff_2k.webp",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3752,
+                "edgeResponseBytes": 2077748
+              }
+            },
+            {
+              "avg": {
+                "sampleInterval": 1
+              },
+              "count": 1,
+              "dimensions": {
+                "clientCountryName": "US",
+                "clientIP": "2001:db8::4",
+                "clientRequestHTTPHost": "camaro.example.com",
+                "clientRequestHTTPMethodName": "GET",
+                "clientRequestPath": "/audio/engine/on_3000.mp3",
+                "datetimeMinute": "2026-11-28T04:22:00Z",
+                "edgeResponseStatus": 200,
+                "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
+              },
+              "sum": {
+                "edgeRequestBytes": 3724,
+                "edgeResponseBytes": 31325
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "errors": null
+}

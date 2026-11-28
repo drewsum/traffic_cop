@@ -1,0 +1,53 @@
+{
+  "_comment": "Synthetic: the zone had no security events when fixtures were captured. Shape follows graphql_firewall.json and the fields the ingest asks for.",
+  "data": {
+    "viewer": {
+      "zones": [
+        {
+          "firewallEventsAdaptive": [
+            {
+              "datetime": "2026-11-28T01:15:07Z",
+              "rayName": "8f00000000000001",
+              "clientIP": "198.51.100.23",
+              "clientCountryName": "NL",
+              "clientRequestHTTPHost": "photos.example.com:443",
+              "clientRequestPath": "/.env",
+              "clientRequestHTTPMethodName": "GET",
+              "action": "block",
+              "source": "firewallCustom",
+              "ruleId": "0000000000000000000000000000abcd",
+              "userAgent": "Mozilla/5.0 zgrab/0.x"
+            },
+            {
+              "datetime": "2026-11-28T01:15:09Z",
+              "rayName": "8f00000000000002",
+              "clientIP": "198.51.100.23",
+              "clientCountryName": "NL",
+              "clientRequestHTTPHost": "photos.example.com",
+              "clientRequestPath": "/wp-login.php",
+              "clientRequestHTTPMethodName": "POST",
+              "action": "managed_challenge",
+              "source": "securitylevel",
+              "ruleId": "",
+              "userAgent": ""
+            },
+            {
+              "datetime": "2026-11-28T03:40:00Z",
+              "rayName": "8f00000000000002",
+              "clientIP": "198.51.100.23",
+              "clientCountryName": "NL",
+              "clientRequestHTTPHost": "photos.example.com",
+              "clientRequestPath": "/wp-login.php",
+              "clientRequestHTTPMethodName": "POST",
+              "action": "managed_challenge",
+              "source": "securitylevel",
+              "ruleId": "",
+              "userAgent": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "errors": null
+}

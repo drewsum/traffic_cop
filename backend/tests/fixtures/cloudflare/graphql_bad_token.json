@@ -1,0 +1,14 @@
+{
+  "status": 400,
+  "body": {
+    "success": false,
+    "errors": [
+      {
+        "code": 9106,
+        "message": "Authentication failed (status: 400)"
+      }
+    ],
+    "messages": [],
+    "result": null
+  }
+}

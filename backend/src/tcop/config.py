@@ -7,7 +7,7 @@ TrueNAS host.
 
 from functools import lru_cache
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -78,6 +78,16 @@ class Settings(BaseSettings):
 
     watcher_heartbeat_file: str = "/tmp/tcop-watcher-heartbeat"
     watcher_tick_seconds: float = Field(default=10.0, gt=0)
+
+    @field_validator(
+        "cf_account_id", "cf_zone_ids", "cf_tunnel_ids", "cf_block_list_id", mode="before"
+    )
+    @classmethod
+    def _drop_comments(cls, value, info: ValidationInfo):
+        """Docker's env_file reads `NAME= # note` as the value "# note"; treat it as blank."""
+        if isinstance(value, str) and value.strip().startswith("#"):
+            return "" if info.field_name in ("cf_zone_ids", "cf_tunnel_ids") else None
+        return value
 
     @property
     def cf_zone_id_list(self) -> list[str]:

@@ -1,0 +1,153 @@
+{
+  "success": true,
+  "errors": [],
+  "messages": [],
+  "result": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "created_at": "2026-11-17T15:59:04.942223Z",
+      "deleted_at": null,
+      "name": "camaro-web",
+      "connections": [
+        {
+          "colo_name": "ord10",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "stl01",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "ord16",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "stl01",
+          "is_pending_reconnect": false
+        }
+      ],
+      "conns_active_at": "2026-11-17T16:07:37.321297Z",
+      "conns_inactive_at": null,
+      "status": "healthy",
+      "config_src": "cloudflare"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "created_at": "2025-09-04T20:15:50.877083Z",
+      "deleted_at": null,
+      "name": "immich-family-media",
+      "connections": [
+        {
+          "colo_name": "ord15",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "stl01",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "ord10",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "stl01",
+          "is_pending_reconnect": false
+        }
+      ],
+      "conns_active_at": "2026-11-13T08:09:38.513903Z",
+      "conns_inactive_at": null,
+      "status": "healthy",
+      "config_src": "cloudflare"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "created_at": "2024-10-06T01:00:36.316110Z",
+      "deleted_at": null,
+      "name": "immich-tunnel",
+      "connections": [
+        {
+          "colo_name": "stl01",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "ord02",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "ord14",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "stl01",
+          "is_pending_reconnect": false
+        }
+      ],
+      "conns_active_at": "2026-11-13T08:09:39.060965Z",
+      "conns_inactive_at": null,
+      "status": "healthy",
+      "config_src": "cloudflare"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "created_at": "2025-08-09T16:17:53.970781Z",
+      "deleted_at": null,
+      "name": "photo-home-page",
+      "connections": [
+        {
+          "colo_name": "stl01",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "ord10",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "ord15",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "stl01",
+          "is_pending_reconnect": false
+        }
+      ],
+      "conns_active_at": "2026-11-13T08:09:39.931644Z",
+      "conns_inactive_at": null,
+      "status": "healthy",
+      "config_src": "cloudflare"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "created_at": "2026-08-23T23:04:43.987854Z",
+      "deleted_at": null,
+      "name": "satdump-tunnel",
+      "connections": [
+        {
+          "colo_name": "stl01",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "ord15",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "ord16",
+          "is_pending_reconnect": false
+        },
+        {
+          "colo_name": "stl01",
+          "is_pending_reconnect": false
+        }
+      ],
+      "conns_active_at": "2026-11-13T08:09:44.093129Z",
+      "conns_inactive_at": null,
+      "status": "healthy",
+      "config_src": "cloudflare"
+    }
+  ],
+  "result_info": {
+    "page": 1,
+    "per_page": 100,
+    "count": 5,
+    "total_count": 5
+  }
+}

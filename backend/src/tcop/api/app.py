@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from tcop import __version__
-from tcop.api import auth
+from tcop.api import auth, status
 from tcop.api.deps import DB
 from tcop.config import get_settings
 
@@ -114,6 +114,7 @@ def create_app() -> FastAPI:
             raise HTTPException(503, "database unavailable") from exc
         return Health(status="ok", version=__version__, commit=settings.git_sha, database=True)
 
+    app.include_router(status.router)
     _mount_spa(app, settings.web_dist_dir)
     return app
 
