@@ -1,0 +1,52 @@
+"""`tcop watcher`: the one long-running worker.
+
+It runs every periodic job (traffic ingest, exposure inventory, threat feeds, detection,
+retention, notifications) on its own interval, and touches a heartbeat file each tick so the
+container healthcheck can tell it's alive. One job failing never stops the others.
+"""
+
+import asyncio
+import logging
+import time
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from tcop.config import Settings
+
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class Job:
+    name: str
+    interval: float  # seconds between runs
+    run: Callable[[Settings], Awaitable[None]]
+    next_at: float = 0.0  # monotonic time it's next due; 0 runs it on the first tick
+
+
+def jobs(settings: Settings) -> list[Job]:
+    """Every periodic job. Later milestones add theirs here."""
+    return []
+
+
+async def tick(settings: Settings, schedule: list[Job], now: float) -> None:
+    """Run each due job once, in order, and schedule its next run."""
+    for job in schedule:
+        if now < job.next_at:
+            continue
+        job.next_at = now + job.interval
+        try:
+            await job.run(settings)
+        except Exception:
+            log.exception("job %s failed", job.name)
+
+
+async def run(settings: Settings) -> None:
+    heartbeat = Path(settings.watcher_heartbeat_file)
+    schedule = jobs(settings)
+    log.info("watcher started with %d jobs: %s", len(schedule), [j.name for j in schedule])
+    while True:
+        heartbeat.touch()
+        await tick(settings, schedule, time.monotonic())
+        await asyncio.sleep(settings.watcher_tick_seconds)

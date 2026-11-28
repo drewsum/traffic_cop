@@ -1,2 +1,60 @@
-# traffic_cop
-monitor traffic on all NAS ports, looking for suspicious behavior, and send alerts.
+# Traffic Cop
+
+Watches who reaches the NAS from the internet. Every exposed service sits behind a
+Cloudflare Tunnel, so Traffic Cop reads its data from Cloudflare:
+
+- **Exposure**: each tunnel hostname, the `host:port` it forwards to, and the container behind it
+- **Traffic**: 30 days of requests per minute (client IP, country, host, path, status, bytes)
+- **Threats**: threat feeds plus detection rules (exploit probes, scanners, brute force, ...),
+  turned into findings, email alerts and a blocklist
+
+Same family, stack and deploy flow as `nas_scanner` and `network_mapper`. The issues and
+milestones on GitHub hold the plan.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `backend/` | Python 3.12 package `tcop` (FastAPI, SQLAlchemy, Alembic), managed with uv |
+| `web/` | React + Vite + TypeScript UI, served by the API in production |
+| `deploy/portainer-compose.yml` | The server stack Portainer deploys |
+| `docker-compose.yml` | The dev stack |
+
+One image runs every role: `tcop migrate | api | watcher | backup | restore`.
+
+## Run it locally
+
+```sh
+cp .env.example .env   # then fill it in
+docker compose up --build
+```
+
+- API and built UI: http://localhost:8020
+- Vite dev server with hot reload: http://localhost:5175
+- Postgres: 127.0.0.1:5435 (loopback only)
+
+Secrets can stay outside the repo: set `TCOP_SECRETS_FILE` in `.env` to another env file
+(such as `~/.traffic_cop/.env` with the `TCOP_CF_*` values), and the dev stack loads it too.
+
+## Tests
+
+The repo is private, so **tests only run locally**. GitHub Actions only builds and publishes
+the image.
+
+```sh
+scripts/test.sh            # ruff, pytest (with DB tests), web lint and build
+scripts/test.sh -k auth    # extra arguments go to pytest
+uvx pre-commit install     # once: lint and unit tests on every commit
+```
+
+`scripts/test.sh` starts the compose `db` container and runs the DB tests against a separate
+`tcop_test` database, so dev data is never touched. Without `TCOP_TEST_DATABASE_URL` (plain
+`uv run pytest` in `backend/`), DB tests are skipped.
+
+## Deploy
+
+Every push to main runs `.github/workflows/release.yml`. It builds the image, pushes
+`ghcr.io/drewsum/traffic_cop:sha-<commit>`, rewrites the tag in
+`deploy/portainer-compose.yml` in a `[skip ci]` commit, and moves the `deploy` branch there.
+Portainer runs a Git stack on `refs/heads/deploy` with GitOps polling, so it redeploys only
+onto images that exist. The API pill in the UI header shows the running commit.

@@ -1,0 +1,86 @@
+# Dev stack. Run locally with `docker compose up --build`; see README.
+# Settings come from .env (copy .env.example), plus TCOP_SECRETS_FILE when it's set.
+
+x-app: &app
+  build:
+    context: .
+    args:
+      GIT_SHA: dev
+  env_file:
+    - path: .env
+    - path: ${TCOP_SECRETS_FILE:-.env}
+      required: false
+  environment:
+    TCOP_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16
+    env_file: .env
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${TCOP_DB_PUBLISH_PORT:-5435}:5432"
+    healthcheck:
+      # Over TCP: during first-run init, Postgres listens only on its socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 2m
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: ["tcop", "migrate"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: ["tcop", "api"]
+    ports:
+      - "${TCOP_API_PUBLISH_PORT:-8020}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  watcher:
+    <<: *app
+    command: ["tcop", "watcher"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/tmp/tcop-watcher-heartbeat') > 120)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: node:24-slim
+    working_dir: /web
+    command: ["sh", "-c", "npm ci && npm run dev"]
+    environment:
+      TCOP_API_PROXY: http://api:8000
+      VITE_POLL: "1"
+    volumes:
+      - ./web:/web
+      - web-node-modules:/web/node_modules
+    ports:
+      - "${TCOP_WEB_PUBLISH_PORT:-5175}:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  web-node-modules:

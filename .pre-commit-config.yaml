@@ -1,0 +1,34 @@
+# Local checks before each commit. Tests never run in GitHub Actions (private repo), so this
+# and scripts/test.sh (the full run, with DB tests) are the safety net.
+# Install once: uvx pre-commit install
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: detect-private-key
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^backend/
+      - id: ruff-format
+        files: ^backend/
+  - repo: local
+    hooks:
+      - id: pytest
+        name: backend unit tests
+        entry: uv run --directory backend pytest -q
+        language: system
+        pass_filenames: false
+        files: ^backend/
+      - id: web-lint
+        name: web lint + typecheck
+        entry: bash -c "cd web && npm run -s lint && npx tsc --noEmit"
+        language: system
+        pass_filenames: false
+        files: ^web/
