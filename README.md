@@ -6,8 +6,9 @@ Cloudflare Tunnel, so Traffic Cop reads its data from Cloudflare:
 ![The dashboard: the traffic-light masthead with a live request ticker, totals and requests per hour (demo data)](docs/images/dashboard.png)
 
 - **Exposure**: each tunnel hostname, the `host:port` it forwards to and the container behind
-  it, stale DNS, ports open on the LAN without a tunnel, and anything open on the WAN IP
-  ([docs/exposure.md](docs/exposure.md))
+  it, whether Cloudflare Access asks for a login first (and admin UIs that don't), each
+  cloudflared connector's health, stale DNS, ports open on the LAN without a tunnel, and
+  anything open on the WAN IP ([docs/exposure.md](docs/exposure.md))
 - **Traffic**: 30 days of requests per minute (client IP, country, host, path, status, bytes)
 - **Threat intel**: daily IP threat feeds, each visitor's network from local GeoIP, and
   optional AbuseIPDB lookups for IPs that look bad ([docs/intel.md](docs/intel.md))
@@ -24,6 +25,8 @@ Cloudflare Tunnel, so Traffic Cop reads its data from Cloudflare:
 - **Alerts**: email (or any Apprise service) for new findings, exposure changes and health
   problems, batched and capped per hour, plus an optional daily digest
   ([docs/notifications.md](docs/notifications.md))
+- **Metrics**: a token-protected `/metrics` endpoint for Prometheus and Grafana
+  ([docs/metrics.md](docs/metrics.md))
 
 Same family, stack and deploy flow as `nas_scanner` and `network_mapper`. The issues and
 milestones on GitHub hold the plan.
@@ -36,7 +39,7 @@ milestones on GitHub hold the plan.
 | `web/` | React + Vite + TypeScript UI, served by the API in production |
 | `deploy/portainer-compose.yml` | The server stack Portainer deploys |
 | `docker-compose.yml` | The dev stack |
-| `docs/` | [Deploying](docs/deploy-portainer.md), [Cloudflare](docs/cloudflare.md), [exposure](docs/exposure.md), [threat intel](docs/intel.md), [detection](docs/detection.md), [blocklist](docs/blocklist.md), [notifications](docs/notifications.md), [backups](docs/backups.md), [security](docs/security.md) |
+| `docs/` | [Deploying](docs/deploy-portainer.md), [Cloudflare](docs/cloudflare.md), [exposure](docs/exposure.md), [threat intel](docs/intel.md), [detection](docs/detection.md), [blocklist](docs/blocklist.md), [notifications](docs/notifications.md), [metrics](docs/metrics.md), [backups](docs/backups.md), [security](docs/security.md) |
 
 One image runs every role: `tcop migrate | api | watcher | backup | restore`. A
 `docker-socket-proxy` sidecar gives the watcher read-only access to the container list.

@@ -43,6 +43,7 @@ def jobs(settings: Settings) -> list[Job]:
         Job("inventory", exposure.INVENTORY_SECONDS, exposure.run_inventory),
         Job("wan", exposure.WAN_SECONDS, exposure.run_wan),
         Job("lan_scan", exposure.LAN_SCAN_SECONDS, exposure.run_lan_scan),
+        Job("cloudflared", exposure.CLOUDFLARED_SECONDS, exposure.run_cloudflared),
         Job("feeds", intel.FEEDS_SECONDS, intel.run_feeds),
         Job("abuseipdb", intel.ABUSEIPDB_SECONDS, intel.run_abuseipdb),
         Job("retention", 86400, retention.run),

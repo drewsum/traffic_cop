@@ -165,6 +165,11 @@ class Hostname(Base):
     container_name: Mapped[str | None] = mapped_column(Text)
     container_image: Mapped[str | None] = mapped_column(Text)
     container_status: Mapped[str | None] = mapped_column(Text)
+    # Cloudflare Access: public | bypass | partial | everyone | login; None until read.
+    access: Mapped[str | None] = mapped_column(String(16))
+    access_app: Mapped[str | None] = mapped_column(Text)
+    # The admin UI it serves ("Portainer"), when it looks like one.
+    admin_ui: Mapped[str | None] = mapped_column(Text)
     first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     active: Mapped[bool] = mapped_column(Boolean)

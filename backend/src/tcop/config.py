@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     lan_scan_ports: str = ""
     # Ask Shodan InternetDB which ports the internet sees open on the WAN IP, every 6 hours.
     wan_check: bool = True
+    # cloudflared's Prometheus metrics, for each connector's connections, requests, errors and
+    # latency: comma separated URLs, each optionally named ("media=http://nas:2000/metrics").
+    # Blank: every running cloudflared container that publishes a port, on nas_host.
+    cloudflared_metrics: str = ""
 
     # --- Threat intel (docs/intel.md) --------------------------------------------------
     # Built-in feeds to use, comma separated (firehol_level1, spamhaus_drop, blocklist_de,
@@ -123,6 +127,9 @@ class Settings(BaseSettings):
     notify_digest: bool = False
     digest_hour: int = Field(default=8, ge=0, le=23)
 
+    # Token for GET /metrics (Prometheus; docs/metrics.md). Unset: no /metrics.
+    metrics_token: SecretStr | None = None
+
     # Password for the web UI and API. Unset leaves both open to anyone on the LAN.
     admin_password: SecretStr | None = None
     session_days: float = Field(default=30.0, gt=0)
@@ -166,6 +173,8 @@ class Settings(BaseSettings):
         "extra_probe_paths",
         "allow_ips",
         "feed_token",
+        "metrics_token",
+        "cloudflared_metrics",
         mode="before",
     )
     @classmethod
@@ -182,6 +191,7 @@ class Settings(BaseSettings):
                 "home_countries",
                 "extra_probe_paths",
                 "allow_ips",
+                "cloudflared_metrics",
             )
             return "" if info.field_name in blank else None
         return value

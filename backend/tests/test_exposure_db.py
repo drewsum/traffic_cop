@@ -8,12 +8,14 @@ import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import httpx
 import pytest
 import respx
 from cf_helpers import fixture
 from fastapi.testclient import TestClient
 from sqlalchemy import select, text
 
+from tcop import state
 from tcop.api.app import create_app
 from tcop.cli import main
 from tcop.cloudflare import API
@@ -64,6 +66,7 @@ class World:
         self.configs = fixture("tunnel_configurations.json")
         self.dns = fixture("dns_records.json")
         self.containers = json.loads((FIXTURES / "docker" / "containers.json").read_text())
+        self.access = fixture("access_apps.json")
 
     def mock(self):
         respx.get(f"{API}/zones").respond(json=fixture("zones.json"))
@@ -78,6 +81,9 @@ class World:
         )
         respx.get(f"{DOCKER}/containers/json").mock(
             side_effect=lambda _: respx.MockResponse(json=self.containers)
+        )
+        respx.get(f"{API}/accounts/{ACCOUNT}/access/apps").mock(
+            side_effect=lambda _: respx.MockResponse(json=self.access)
         )
 
     def tunnel(self, n):
@@ -322,3 +328,130 @@ def test_the_exposure_api(db):
     assert ports[(32400, "tcp")]["tunneled_by"] == []  # LAN only
     assert body["wan"]["ip"] == "203.0.113.7" and body["wan"]["open_ports"] == [8443, 32400]
     assert body["events"][0]["kind"] == "wan_port_opened"
+
+
+def add_rule(world, n, hostname, service):
+    world.configs[tid(n)]["result"]["config"]["ingress"].insert(
+        0, {"hostname": hostname, "service": service}
+    )
+
+
+@respx.mock
+def test_access_protection_and_admin_uis_open_to_the_internet(db):
+    world = World()
+    add_rule(world, 2, "docker.example.com", f"http://{NAS}:9443")  # Portainer, no container
+    world.mock()
+    run(jobs.run_inventory, NOW)
+
+    with get_sessionmaker()() as s:
+        hosts = {h.hostname: h for h in s.scalars(select(Hostname).where(Hostname.in_ingress))}
+    assert (hosts["photos.example.com"].access, hosts["photos.example.com"].access_app) == (
+        "login",
+        "Photos",
+    )
+    assert hosts["family-media.example.com"].access == "partial"  # only /admin
+    assert hosts["camaro.example.com"].access == "public"
+    assert hosts["docker.example.com"].admin_ui == "Portainer"
+    # A problem, so an event even on the first run.
+    assert ("admin_exposed", "warning", "docker.example.com") in events()
+    assert check("access").status == "warning" and "docker.example.com" in check("access").message
+
+    # Put it behind Access: no new admin event, the check clears.
+    world.access["result"].append(
+        {"name": "Portainer", "domain": "docker.example.com",
+         "policies": [{"decision": "allow", "include": [{"email": {"email": "me@example.com"}}]}]}
+    )  # fmt: skip
+    before = len(events())
+    run(jobs.run_inventory, NOW + timedelta(minutes=15))
+    assert events()[before:] == [("access_added", "info", "docker.example.com")]
+    assert check("access").status == "ok"
+
+    # Photos loses its application; Portainer's turns into a bypass: back to an alert.
+    world.access["result"] = [
+        {"name": "Portainer", "domain": "docker.example.com",
+         "policies": [{"decision": "bypass", "include": [{"everyone": {}}]}]}
+    ]  # fmt: skip
+    before = len(events())
+    run(jobs.run_inventory, NOW + timedelta(minutes=30))
+    assert sorted(events()[before:]) == [
+        ("access_removed", "warning", "photos.example.com"),
+        ("admin_exposed", "warning", "docker.example.com"),
+    ]
+
+    # A token without Access read: what was known stays, the check says what's missing.
+    respx.get(f"{API}/accounts/{ACCOUNT}/access/apps").respond(
+        403, json={"success": False, "errors": [{"code": 10000, "message": "Authentication error"}]}
+    )
+    before = len(events())
+    run(jobs.run_inventory, NOW + timedelta(minutes=45))
+    assert events()[before:] == []
+    assert check("access").status == "disabled"
+    with get_sessionmaker()() as s:
+        photos = s.scalar(select(Hostname).where(Hostname.hostname == "photos.example.com"))
+        assert photos.access == "public"
+
+
+METRICS = (FIXTURES / "cloudflared" / "metrics.txt").read_text()
+
+
+def connectors():
+    with get_sessionmaker()() as s:
+        return {c["name"]: c for c in state.get(s, jobs.CLOUDFLARED_STATE)["connectors"]}
+
+
+@respx.mock
+def test_cloudflared_connectors_rates_and_alerts(db, monkeypatch):
+    monkeypatch.setenv("TCOP_CLOUDFLARED_METRICS", "media=http://nas.test:2000/metrics")
+    get_settings.cache_clear()
+    route = respx.get("http://nas.test:2000/metrics")
+    route.respond(text=METRICS)
+    run(jobs.run_cloudflared, NOW)
+    media = connectors()["media"]
+    assert media["up"] and media["connections"] == 4 and media["req_per_min"] is None
+    assert check("cloudflared").status == "ok"
+
+    # A minute later: 600 more requests, 30 more errors: rates, and an error warning.
+    later = METRICS.replace("total_requests 9132", "total_requests 9732").replace(
+        "request_errors 12", "request_errors 42"
+    )
+    route.respond(text=later)
+    run(jobs.run_cloudflared, NOW + timedelta(minutes=1))
+    media = connectors()["media"]
+    assert (media["req_per_min"], media["err_per_min"]) == (600, 30)
+    assert check("cloudflared").status == "warning"
+
+    # Down: one miss is a blip, the second is an event; back up is another.
+    route.side_effect = httpx.ConnectError("refused")
+    run(jobs.run_cloudflared, NOW + timedelta(minutes=2))
+    assert events() == [] and check("cloudflared").status == "error"
+    run(jobs.run_cloudflared, NOW + timedelta(minutes=3))
+    assert events() == [("connector_down", "warning", "media")]
+    assert "unreachable" in check("cloudflared").message
+    route.side_effect = None
+    route.respond(text=later.replace("ha_connections 4", "ha_connections 0"))
+    run(jobs.run_cloudflared, NOW + timedelta(minutes=4))
+    assert len(events()) == 1  # connected to nothing: still down
+    route.respond(text=later)
+    run(jobs.run_cloudflared, NOW + timedelta(minutes=5))
+    assert events()[-1] == ("connector_up", "info", "media")
+    assert check("cloudflared").status == "ok"
+
+
+@respx.mock
+def test_cloudflared_found_through_docker(db):
+    run(jobs.run_cloudflared, NOW)
+    assert check("cloudflared").status == "disabled"
+    with get_sessionmaker()() as s, s.begin():
+        for port, name, image in (
+            (2000, "ix-cloudflared-photos-1", "cloudflare/cloudflared:2026.11.0"),
+            (8080, "web", "nginx"),
+        ):
+            s.add(
+                LanPort(port=port, proto="tcp", via_docker=True, via_scan=False, open=True,
+                        container_name=name, container_image=image, first_seen=NOW,
+                        last_seen=NOW)
+            )  # fmt: skip
+    respx.get(f"http://{NAS}:2000/metrics").respond(text=METRICS)
+    run(jobs.run_cloudflared, NOW)
+    assert list(connectors()) == ["ix-cloudflared-photos-1"]
+    assert check("cloudflared").status == "ok"

@@ -47,6 +47,8 @@ HEALTH_LABELS = {
     "docker": "Docker",
     "wan": "The WAN check",
     "lan_scan": "The LAN scan",
+    "cloudflared": "cloudflared",
+    "access": "The Cloudflare Access check",
     "feeds": "The threat feeds",
     "geoip": "GeoIP",
     "abuseipdb": "AbuseIPDB",
@@ -56,6 +58,9 @@ HEALTH_LABELS = {
     "retention": "Retention",
     "backup": "The database backup",
 }
+# Checks whose warnings are standing findings already sent as exposure events (an admin UI
+# open to the internet), not a job failing: their health rows alert only on errors.
+EVENT_REPORTED = frozenset({"access"})
 NOTIFY_TYPES = {
     "info": apprise.NotifyType.INFO,
     "success": apprise.NotifyType.SUCCESS,
@@ -242,7 +247,8 @@ def health_problems(
         # A backup service that stopped writing is a problem too.
         silent = row.name == "backup" and row.checked_at < now - overdue
         since = row.problem_since or row.checked_at
-        failing = row.status in PROBLEMS and since <= now - HEALTH_GRACE
+        problem = row.status == "error" if row.name in EVENT_REPORTED else row.status in PROBLEMS
+        failing = problem and since <= now - HEALTH_GRACE
         if (silent or failing) and row.alerted_at is None:
             message = row.message
             if silent and not failing:
@@ -251,7 +257,7 @@ def health_problems(
                     "is the backup container running?"
                 )
             problems.append((row, message))
-        elif not silent and row.status not in PROBLEMS and row.alerted_at is not None:
+        elif not silent and not problem and row.alerted_at is not None:
             recovered.append((row, row.message))
     return problems, recovered
 

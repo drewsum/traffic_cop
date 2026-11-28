@@ -83,6 +83,8 @@ Deploy, then check that `db`, `api`, `watcher`, `docker-proxy` and `backup` are 
 | `TCOP_NAS_HOST` | The NAS's LAN address, for the LAN port scan ([exposure.md](exposure.md)). |
 | `TCOP_FEED_TOKEN` | Turns on the blocklist feed ([blocklist.md](blocklist.md)). |
 | `TCOP_APPRISE_URLS`, `TCOP_PUBLIC_URL` | Email alerts ([notifications.md](notifications.md)). |
+| `TCOP_METRICS_TOKEN` | Turns on `/metrics` for Prometheus ([metrics.md](metrics.md)). |
+| `TCOP_CLOUDFLARED_METRICS` | cloudflared connectors to read, when they can't be found through Docker ([exposure.md](exposure.md#cloudflared)). |
 | `TZ` | Time zone for the daily digest and logs, e.g. `America/Chicago` (default UTC). |
 | `TCOP_API_PUBLISH_PORT` | Host port for the UI (default 8020; network_mapper uses 8000, nas_scanner 8010). `127.0.0.1:8020` publishes it on loopback only, for a reverse proxy on the host. |
 | `TCOP_IMAGE` | Override the image, e.g. to pin an older `sha-` tag. Normally unset. |

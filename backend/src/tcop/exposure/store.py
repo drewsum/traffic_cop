@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tcop.db.models import ExposureEvent, Hostname, LanPort, Tunnel, WanPort
+from tcop.exposure import access as acc
 from tcop.exposure.cloudflare import UP, IngressRule, TunnelInfo, TunnelRecord, host_matches
 from tcop.exposure.docker import Container, is_nas, match_service, parse_service
 from tcop.exposure.wan import WanReport
@@ -226,6 +227,67 @@ def store_hostnames(
         row.in_ingress = row.active = False
         if records is not None:
             row.in_dns = False
+
+
+# --- Cloudflare Access -----------------------------------------------------------------
+
+
+def _flag(admin: str | None, protection: str | None) -> bool:
+    """An admin UI that someone without your login can reach."""
+    return bool(admin) and protection is not None and protection != acc.LOGIN
+
+
+def store_access(
+    session: Session, apps: list[acc.AccessApp] | None, nas_host: str | None, now: datetime
+) -> list[Hostname]:
+    """Each exposed hostname's Access protection and whether it serves an admin UI. ``apps``
+    None: Access couldn't be read, so protection stays as it was. Returns the hostnames
+    that serve an admin UI without Access asking for your login."""
+    flagged = []
+    rows = session.scalars(select(Hostname).where(Hostname.active, Hostname.in_ingress))
+    for row in rows:
+        label = row.hostname + row.path
+        before = row.access
+        was_flagged = _flag(row.admin_ui, before)
+        row.admin_ui = acc.admin_ui(
+            row.hostname, row.service, row.container_name, row.container_image, nas_host
+        )
+        if apps is not None:
+            row.access, row.access_app = acc.classify(row.hostname, row.path, apps)
+        if _flag(row.admin_ui, row.access):
+            flagged.append(row)
+            if not was_flagged:
+                if row.access == acc.EVERYONE:
+                    why = (
+                        f"Access application {row.access_app} lets in anyone who can log in "
+                        "(with one-time PINs, any email address)"
+                    )
+                else:
+                    why = (
+                        "no Cloudflare Access login is in front of it, so anyone on the "
+                        "internet reaches its login page"
+                    )
+                add_event(
+                    session, now, "admin_exposed", "warning", label,
+                    f"{label} serves {row.admin_ui}, and {why}.",
+                    admin_ui=row.admin_ui, access=row.access,
+                )  # fmt: skip
+                continue
+        if before is None or apps is None or before == row.access:
+            continue
+        if before in (acc.LOGIN, acc.EVERYONE) and row.access in acc.OPEN:
+            add_event(
+                session, now, "access_removed", "warning", label,
+                f"{label} is no longer behind a Cloudflare Access login.",
+                access=row.access,
+            )  # fmt: skip
+        elif before in acc.OPEN and row.access in (acc.LOGIN, acc.EVERYONE):
+            add_event(
+                session, now, "access_added", "info", label,
+                f"{label} is now behind Cloudflare Access ({row.access_app}).",
+                access=row.access,
+            )  # fmt: skip
+    return flagged
 
 
 # --- LAN ports -------------------------------------------------------------------------

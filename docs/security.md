@@ -23,7 +23,8 @@ Almost nothing outside its own database:
 
 | Where | What's sent | When |
 |---|---|---|
-| Cloudflare API | Analytics, tunnel, DNS and zone queries; the block list contents if the sync is on | every `TCOP_POLL_SECONDS` |
+| Cloudflare API | Analytics, tunnel, DNS, zone and Access application queries; the block list contents if the sync is on | every `TCOP_POLL_SECONDS` |
+| cloudflared's metrics port (on your LAN) | nothing: the metrics are read | every minute |
 | `1.1.1.1/cdn-cgi/trace` | an ordinary HTTPS request, to learn the WAN IP | every 6 hours, with `TCOP_WAN_CHECK` on |
 | Shodan InternetDB | the WAN IP | every 6 hours, with `TCOP_WAN_CHECK` on |
 | AbuseIPDB | visitor IPs that already look bad, worst first, within the daily budget | only with `TCOP_ABUSEIPDB_API_KEY` |
@@ -62,7 +63,7 @@ limit, a memory limit, and log rotation (10 MB x 3). No container needs host net
 All secrets come from environment variables: the Portainer stack's, or an `.env` outside the
 repo (`TCOP_SECRETS_FILE`) for development. None are in the image or the repo, and the app
 doesn't log them: HTTP client request logging is off (MaxMind's key travels in a URL), and the
-api's access log redacts the feed token.
+api's access log redacts the feed and metrics tokens.
 
 | Secret | What it's for |
 |---|---|
@@ -70,6 +71,7 @@ api's access log redacts the feed token.
 | `TCOP_ADMIN_PASSWORD` | The web UI and API. Set it: without it anyone on the LAN can use both, and the UI says so. |
 | `TCOP_CF_API_TOKEN` | Cloudflare. Give it only the permissions in [cloudflare.md](cloudflare.md#the-api-token), limited to your zones and account. |
 | `TCOP_FEED_TOKEN` | Reading the blocklist feed. It grants nothing else. |
+| `TCOP_METRICS_TOKEN` | Reading `/metrics` ([metrics.md](metrics.md)). It grants nothing else. |
 | `TCOP_ABUSEIPDB_API_KEY`, `TCOP_MAXMIND_LICENSE_KEY` | Free accounts; each key can only look things up or download. |
 | `TCOP_APPRISE_URLS` | Notification services; the URLs embed passwords or tokens (for Gmail, an app password, not your account password). |
 
@@ -90,7 +92,8 @@ environment, never on the command line. Token comparisons are constant-time.
 - **Headers.** Every response says the page may not be framed, must not be MIME-sniffed, and
   sends no referrer to other sites.
 - **What's public.** Without a session, only `/api/health` (status and the running commit), the
-  login flow, and `/feed/blocklist.txt` with the right feed token answer.
+  login flow, `/feed/blocklist.txt` with the feed token and `/metrics` with the metrics token
+  answer.
 
 **Don't put the UI behind the Cloudflare Tunnel without Cloudflare Access in front of it.** It
 lists every exposed service, visitor IPs and your WAN IP; it's meant for the LAN.

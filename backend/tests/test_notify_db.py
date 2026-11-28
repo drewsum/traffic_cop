@@ -143,6 +143,20 @@ def test_health_waits_out_a_blip_and_reports_the_fix(db):
     assert r.sent[-1][2] == "success"
 
 
+def test_access_warnings_alert_as_exposure_events_not_health(db):
+    """An admin UI open to the internet is sent once as an exposure event; the access
+    check's standing warning isn't sent again as a health problem. Its errors are."""
+    with get_sessionmaker()() as s, s.begin():
+        s.add(HealthCheck(name="access", status="warning", message="Admin UIs open",
+                          checked_at=NOW, problem_since=NOW - timedelta(hours=2)))  # fmt: skip
+    r = Recorder(db)
+    assert round_(db, r) == 0
+    with get_sessionmaker()() as s, s.begin():
+        s.get(HealthCheck, "access").status = "error"
+    assert round_(db, r) == 1
+    assert r.sent[0][0] == "Traffic Cop: The Cloudflare Access check needs attention"
+
+
 def test_the_daily_digest(db, monkeypatch):
     local = NOW.astimezone()
     settings = settings_with(

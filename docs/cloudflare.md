@@ -19,6 +19,7 @@ Create it at **My Profile → API Tokens → Create Token → Custom token**:
 | Zone → DNS | Read | hostnames that point at tunnels (stale DNS records) |
 | Account → Cloudflare Tunnel | Read | tunnels, their status and ingress rules |
 | Account → Account Filter Lists | Edit | only for the optional block list sync (`TCOP_CF_BLOCK_LIST_ID`) |
+| Account → Access: Apps and Policies | Read | optional: which hostnames ask for a login ([exposure.md](exposure.md#cloudflare-access)) |
 
 Limit **Zone Resources** to the zones to watch, and **Account Resources** to your account.
 Put the token in `TCOP_CF_API_TOKEN`.

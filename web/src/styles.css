@@ -118,6 +118,8 @@ tr.offline td { color: var(--muted); }
 /* On a threat blocklist. */
 .tag.bad { background: var(--bad); color: #fff; }
 .tag.warn { background: var(--warn-bg); color: var(--warn-fg); }
+.tag.ok-tag { background: var(--ok); color: #fff; }
+.bad-text { color: var(--bad); }
 .tag.quiet { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
 .tag {
   display: inline-block;

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "errors": [],
+  "messages": [],
+  "result": [
+    {
+      "id": "a1",
+      "name": "Photos",
+      "type": "self_hosted",
+      "domain": "photos.example.com",
+      "destinations": [{"type": "public", "uri": "photos.example.com"}],
+      "policies": [
+        {"name": "Family", "decision": "allow", "include": [{"email": {"email": "someone@example.com"}}]}
+      ]
+    },
+    {
+      "id": "a2",
+      "name": "Media admin",
+      "type": "self_hosted",
+      "domain": "family-media.example.com/admin",
+      "destinations": [{"type": "public", "uri": "family-media.example.com/admin"}],
+      "policies": [{"name": "Me", "decision": "allow", "include": [{"email_domain": {"domain": "example.com"}}]}]
+    }
+  ],
+  "result_info": {"page": 1, "per_page": 100, "count": 2, "total_count": 2, "total_pages": 1}
+}

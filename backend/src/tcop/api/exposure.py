@@ -11,6 +11,7 @@ from tcop import state
 from tcop.api.deps import DB
 from tcop.config import get_settings
 from tcop.db.models import ExposureEvent, Hostname, LanPort, Request, Tunnel, WanPort
+from tcop.exposure.jobs import CLOUDFLARED_STATE
 from tcop.exposure.store import tunneled_ports
 
 router = APIRouter(prefix="/api", tags=["exposure"])
@@ -39,6 +40,9 @@ class HostnameOut(BaseModel):
     container_name: str | None
     container_image: str | None
     container_status: str | None
+    access: str | None  # public | bypass | partial | everyone | login; None: not read
+    access_app: str | None
+    admin_ui: str | None
     first_seen: datetime
     last_request: datetime | None
     requests_24h: int
@@ -72,8 +76,23 @@ class EventOut(BaseModel):
     message: str
 
 
+class ConnectorOut(BaseModel):
+    name: str
+    up: bool
+    error: str | None
+    connections: int
+    req_per_min: float | None
+    err_per_min: float | None
+    concurrent: int
+    rtt_ms: float | None
+    version: str | None
+    locations: list[str]
+
+
 class ExposureOut(BaseModel):
     tunnels: list[TunnelOut]
+    connectors: list[ConnectorOut]
+    connectors_checked_at: str | None
     hostnames: list[HostnameOut]
     lan_ports: list[LanPortOut]
     wan: WanOut
@@ -116,8 +135,11 @@ def exposure(db: DB, events: int = 100) -> ExposureOut:
         .limit(max(1, min(events, 1000)))
     ).all()
 
+    cloudflared = state.get(db, CLOUDFLARED_STATE) or {}
     return ExposureOut(
         tunnels=[TunnelOut.model_validate(t, from_attributes=True) for t in tunnels],
+        connectors=[ConnectorOut.model_validate(c) for c in cloudflared.get("connectors", [])],
+        connectors_checked_at=cloudflared.get("checked_at"),
         hostnames=[
             HostnameOut(
                 hostname=h.hostname,
@@ -132,6 +154,9 @@ def exposure(db: DB, events: int = 100) -> ExposureOut:
                 container_name=h.container_name,
                 container_image=h.container_image,
                 container_status=h.container_status,
+                access=h.access,
+                access_app=h.access_app,
+                admin_ui=h.admin_ui,
                 first_seen=h.first_seen,
                 last_request=traffic.get(h.hostname, (None, 0))[0],
                 requests_24h=traffic.get(h.hostname, (None, 0))[1],

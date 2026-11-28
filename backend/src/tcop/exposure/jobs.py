@@ -18,7 +18,7 @@ from tcop.cloudflare import AuthError, Cloudflare, CloudflareError
 from tcop.config import Settings
 from tcop.db import get_sessionmaker
 from tcop.db.models import Hostname, LanPort
-from tcop.exposure import lan, wan
+from tcop.exposure import access, cloudflared, lan, wan
 from tcop.exposure.cloudflare import (
     UP,
     fetch_ingress,
@@ -27,6 +27,8 @@ from tcop.exposure.cloudflare import (
 )
 from tcop.exposure.docker import DockerError, fetch_containers
 from tcop.exposure.store import (
+    add_event,
+    store_access,
     store_docker_ports,
     store_hostnames,
     store_scan,
@@ -40,6 +42,13 @@ log = logging.getLogger(__name__)
 INVENTORY_SECONDS = 15 * 60
 WAN_SECONDS = 6 * 3600
 LAN_SCAN_SECONDS = 24 * 3600
+CLOUDFLARED_SECONDS = 60
+CLOUDFLARED_STATE = "cloudflared"
+# Scrapes in a row a connector must fail before it counts as down (one miss is a blip).
+DOWN_AFTER = 2
+# Origin errors worth a warning: this share of requests in the last interval, and at least
+# ERROR_MIN of them.
+ERROR_SHARE, ERROR_MIN = 0.05, 5
 
 
 def _baseline(session, name: str) -> bool:
@@ -88,6 +97,7 @@ async def run_inventory(settings: Settings, now: datetime | None = None) -> None
             rules = [r for t in tunnels for r in await fetch_ingress(cf, settings.cf_account_id, t)]
             zones = await cf.zones(settings.cf_zone_id_list)
             records = await fetch_tunnel_records(cf, zones)
+            apps = await access.fetch_apps(cf, settings.cf_account_id)
     except AuthError as exc:
         health.record("tunnels", "error", f"{exc} (it needs Account Cloudflare Tunnel read).")
         return
@@ -107,6 +117,14 @@ async def run_inventory(settings: Settings, now: datetime | None = None) -> None
         store_hostnames(
             session, rules, records, containers, settings.nas_host, now, baseline, names, local
         )
+        session.flush()
+        flagged = store_access(session, apps, settings.nas_host, now)
+        protected = sum(
+            1
+            for h in session.scalars(select(Hostname).where(Hostname.active, Hostname.in_ingress))
+            if h.access in (access.LOGIN, access.EVERYONE)
+        )
+    _access_health(apps, flagged, protected, len({(r.hostname, r.path) for r in rules}))
 
     problems = []
     down = [t.name for t in tunnels if t.status not in UP]
@@ -125,6 +143,36 @@ async def run_inventory(settings: Settings, now: datetime | None = None) -> None
         health.record("tunnels", "warning", " ".join(problems), details=details)
     else:
         health.record("tunnels", "ok", f"All connected: {summary}", details=details)
+
+
+def _access_health(apps, flagged, protected: int, total: int) -> None:
+    if apps is None:
+        health.record(
+            "access",
+            "disabled",
+            "Can't read Cloudflare Access applications; give the token Access: Apps and "
+            "Policies Read to see which hostnames ask for a login.",
+        )
+        return
+    details = {
+        "flagged": [
+            {"hostname": h.hostname + h.path, "admin_ui": h.admin_ui, "access": h.access}
+            for h in flagged
+        ]
+    }
+    summary = f"{protected} of {total} hostnames are behind an Access login."
+    if flagged:
+        names = ", ".join(f"{h.hostname}{h.path} ({h.admin_ui})" for h in flagged)
+        health.record(
+            "access",
+            "warning",
+            f"Admin UIs open to the internet: {names}. {summary}",
+            details=details,
+        )
+    else:
+        health.record(
+            "access", "ok", f"No admin UI is open to the internet. {summary}", details=details
+        )
 
 
 async def run_wan(settings: Settings, now: datetime | None = None) -> None:
@@ -180,3 +228,125 @@ async def run_lan_scan(
         f"{len(found)} of {len(scanned)} scanned TCP ports open on {settings.nas_host}.",
         details={"open": sorted(found)},
     )
+
+
+def _auto_targets(session, nas_host: str | None) -> list[tuple[str, str]]:
+    """Running cloudflared containers' published TCP ports on the NAS: the metrics port, when
+    cloudflared runs with --metrics 0.0.0.0:<port> and publishes it."""
+    if not nas_host:
+        return []
+    rows = session.scalars(
+        select(LanPort).where(LanPort.via_docker, LanPort.open, LanPort.proto == "tcp")
+    )
+    return [
+        (r.container_name or f"port {r.port}", f"http://{nas_host}:{r.port}/metrics")
+        for r in rows
+        if "cloudflared" in (r.container_image or "")
+    ]
+
+
+def _rates(snap: cloudflared.Snapshot, prev: dict | None, seconds: float | None) -> dict:
+    """Requests and errors per minute since the last scrape (None after a restart or the
+    first time)."""
+    out = {"req_per_min": None, "err_per_min": None}
+    if not (prev and seconds and snap.ok and prev.get("ok")):
+        return out
+    for key, total in (("req_per_min", "requests"), ("err_per_min", "errors")):
+        now_v, then_v = getattr(snap, total), prev.get(total)
+        if now_v is not None and then_v is not None and now_v >= then_v:
+            out[key] = round((now_v - then_v) * 60 / seconds, 1)
+    return out
+
+
+async def run_cloudflared(
+    settings: Settings, now: datetime | None = None, client: httpx.AsyncClient | None = None
+) -> None:
+    now = now or datetime.now(UTC)
+    try:
+        explicit = cloudflared.parse_targets(settings.cloudflared_metrics)
+    except ValueError as exc:
+        health.record("cloudflared", "error", f"TCOP_CLOUDFLARED_METRICS: {exc}")
+        return
+    with get_sessionmaker()() as session:
+        targets = explicit or _auto_targets(session, settings.nas_host)
+        prev_state = state.get(session, CLOUDFLARED_STATE) or {}
+    if not targets:
+        health.record(
+            "cloudflared",
+            "disabled",
+            "No cloudflared metrics to read: run cloudflared with --metrics 0.0.0.0:<port> and "
+            "publish the port, or set TCOP_CLOUDFLARED_METRICS.",
+        )
+        return
+
+    own = client is None
+    client = client or httpx.AsyncClient(timeout=5.0)
+    try:
+        snaps = [await cloudflared.scrape(client, name, url) for name, url in targets]
+    finally:
+        if own:
+            await client.aclose()
+    if not explicit:
+        # A guessed port that answers but isn't cloudflared's metrics: not a connector.
+        snaps = [s for s in snaps if s.ok or "not cloudflared" not in (s.error or "")]
+
+    previous = {c["name"]: c for c in prev_state.get("connectors", [])}
+    then = prev_state.get("checked_at")
+    seconds = (now - datetime.fromisoformat(then)).total_seconds() if then else None
+    connectors = []
+    with get_sessionmaker()() as session, session.begin():
+        for snap in snaps:
+            prev = previous.get(snap.name) or {}
+            fails = 0 if snap.up else prev.get("fails", 0) + 1
+            seen_ok = prev.get("seen_ok", False) or snap.up
+            why = snap.error or "no connections to Cloudflare"
+            if fails == DOWN_AFTER and seen_ok:
+                add_event(
+                    session, now, "connector_down", "warning", snap.name,
+                    f"cloudflared {snap.name} is down ({why}): its tunnel's hostnames may be "
+                    "unreachable.",
+                )  # fmt: skip
+            elif snap.up and prev.get("fails", 0) >= DOWN_AFTER and prev.get("seen_ok"):
+                add_event(
+                    session, now, "connector_up", "info", snap.name,
+                    f"cloudflared {snap.name} is connected again.",
+                )  # fmt: skip
+            connectors.append(
+                {**asdict(snap), **_rates(snap, prev, seconds), "up": snap.up, "fails": fails,
+                 "seen_ok": seen_ok}
+            )  # fmt: skip
+        state.put(
+            session, CLOUDFLARED_STATE, {"checked_at": now.isoformat(), "connectors": connectors}
+        )
+
+    down = [c for c in connectors if not c["up"]]
+    noisy = [
+        c
+        for c in connectors
+        if c["err_per_min"]
+        and c["req_per_min"]
+        and c["err_per_min"] * seconds / 60 >= ERROR_MIN  # type: ignore[operator]
+        and c["err_per_min"] >= ERROR_SHARE * c["req_per_min"]
+    ]
+    details = {"connectors": connectors}
+    if down:
+        text = "; ".join(
+            f"{c['name']}: {c['error'] or 'no connections to Cloudflare'}" for c in down
+        )
+        health.record("cloudflared", "error", f"Down: {text}.", details=details)
+    elif noisy:
+        text = ", ".join(f"{c['name']} ({c['err_per_min']:g}/min)" for c in noisy)
+        health.record(
+            "cloudflared",
+            "warning",
+            f"Errors reaching the origin service: {text}.",
+            details=details,
+        )
+    else:
+        conns = sum(c["connections"] for c in connectors)
+        health.record(
+            "cloudflared",
+            "ok",
+            f"{len(connectors)} connector(s) up, {conns} connections to Cloudflare.",
+            details=details,
+        )

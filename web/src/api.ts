@@ -21,6 +21,19 @@ export interface TunnelRow {
   active: boolean;
 }
 
+export interface ConnectorRow {
+  name: string;
+  up: boolean;
+  error: string | null;
+  connections: number;
+  req_per_min: number | null;
+  err_per_min: number | null;
+  concurrent: number;
+  rtt_ms: number | null;
+  version: string | null;
+  locations: string[];
+}
+
 export interface HostnameRow {
   hostname: string;
   path: string;
@@ -32,6 +45,9 @@ export interface HostnameRow {
   container_name: string | null;
   container_image: string | null;
   container_status: string | null;
+  access: "public" | "bypass" | "partial" | "everyone" | "login" | null;
+  access_app: string | null;
+  admin_ui: string | null;
   first_seen: string;
   last_request: string | null;
   requests_24h: number;
@@ -60,6 +76,8 @@ export interface ExposureEvent {
 
 export interface Exposure {
   tunnels: TunnelRow[];
+  connectors: ConnectorRow[];
+  connectors_checked_at: string | null;
   hostnames: HostnameRow[];
   lan_ports: LanPortRow[];
   wan: { ip: string | null; checked_at: string | null; open_ports: number[]; vulns: string[] };
