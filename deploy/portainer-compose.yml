@@ -73,7 +73,7 @@ x-logging: &logging
 # nothing they run can gain privileges.
 x-app: &app
   # Rewritten by .github/workflows/release.yml on every push to main; keep it on one line.
-  image: ${TCOP_IMAGE:-ghcr.io/drewsum/traffic_cop:sha-a41bcc6}
+  image: ${TCOP_IMAGE:-ghcr.io/drewsum/traffic_cop:sha-242cdbd}
   environment: *tcop-env
   restart: unless-stopped
   logging: *logging
@@ -201,7 +201,7 @@ services:
   # secret): it only POSTs its counts to the API's published port with TCOP_SENSOR_TOKEN.
   sensor:
     # Rewritten by .github/workflows/release.yml on every push to main; keep it on one line.
-    image: ${TCOP_IMAGE:-ghcr.io/drewsum/traffic_cop:sha-a41bcc6}
+    image: ${TCOP_IMAGE:-ghcr.io/drewsum/traffic_cop:sha-242cdbd}
     command: ["tcop", "sensor"]
     deploy:
       replicas: ${TCOP_SENSOR_ENABLED:-0}
