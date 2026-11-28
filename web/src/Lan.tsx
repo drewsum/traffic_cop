@@ -20,9 +20,9 @@ export function LanTraffic() {
       <section className="card">
         <h2>LAN traffic</h2>
         <p>
-          The LAN sensor is off. It's an optional, separate stack that reads the NAS's connection tracking to show which LAN
+          The LAN sensor is off. It's an optional container that reads the NAS's connection tracking to show which LAN
           devices use which NAS ports, and checks the NAS's own outbound connections against the threat feeds. Set{" "}
-          <code>TCOP_SENSOR_TOKEN</code> and deploy <code>deploy/portainer-sensor-compose.yml</code> (docs/lan-traffic.md).
+          <code>TCOP_SENSOR_ENABLED=1</code> and <code>TCOP_SENSOR_TOKEN</code> in the stack (docs/lan-traffic.md).
         </p>
       </section>
     );

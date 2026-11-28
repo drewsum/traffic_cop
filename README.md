@@ -10,7 +10,7 @@ Cloudflare Tunnel, so Traffic Cop reads its data from Cloudflare:
   cloudflared connector's health, stale DNS, ports open on the LAN without a tunnel, and
   anything open on the WAN IP ([docs/exposure.md](docs/exposure.md))
 - **Traffic**: 30 days of requests per minute (client IP, country, host, path, status, bytes)
-- **LAN traffic** (optional): a separate, privileged sensor reads the NAS's connection
+- **LAN traffic** (optional): a privileged sensor, off by default, reads the NAS's connection
   tracking, for which LAN devices use which NAS ports, LAN port scans, password guessing and
   spikes, and the NAS's own connections to IPs on threat feeds
   ([docs/lan-traffic.md](docs/lan-traffic.md))

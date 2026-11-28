@@ -64,12 +64,11 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
           sed -i -E "s#(ghcr\.io/drewsum/traffic_cop):(sha-[0-9a-f]+|latest)\b#\1:${TAG}#" \
-            deploy/portainer-compose.yml deploy/portainer-sensor-compose.yml
+            deploy/portainer-compose.yml
           grep -q "traffic_cop:${TAG}" deploy/portainer-compose.yml
-          grep -q "traffic_cop:${TAG}" deploy/portainer-sensor-compose.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add deploy/portainer-compose.yml deploy/portainer-sensor-compose.yml
+          git add deploy/portainer-compose.yml
           git commit -m "deploy: ${TAG} [skip ci]"
           # Another push may have landed while the image built; the bump only touches one line.
           pushed=

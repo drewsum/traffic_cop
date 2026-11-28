@@ -8,8 +8,8 @@ NAS. With it, Traffic Cop shows which LAN devices use which NAS ports, spots por
 password guessing and unusual spikes on the LAN, and checks the NAS's own outbound
 connections against the [threat feeds](intel.md).
 
-It's off unless you deploy it. It is the only privileged part of the app, so it runs as its
-own stack and does one thing.
+It's off unless you turn it on. It is the only privileged part of the app, so it's its own
+container that does one thing, and the stack doesn't create it until you ask for it.
 
 ## What it records
 
@@ -44,27 +44,29 @@ every boot. (From a shell, for this boot only: `sysctl -w net.netfilter.nf_connt
 
 ## Deploying it
 
-1. Pick a long random token: `openssl rand -hex 24`.
-2. In the **main** stack, add `TCOP_SENSOR_TOKEN=<token>` to the environment variables and
-   update it. The API now accepts reports, and the `sensor` health check waits for the first
-   one (it warns, and after 30 minutes alerts, until the sensor reports).
-3. Add a **second** stack in Portainer: **Stacks → Add stack → Repository**, the same
-   repository and reference (`refs/heads/deploy`) as the main one, compose path
-   `deploy/portainer-sensor-compose.yml`, GitOps updates on as for the main stack (the
-   release workflow bumps its image too). Environment variables: `TCOP_SENSOR_TOKEN` (the
-   same token), plus any of the settings below.
-4. Deploy. Within a couple of minutes **Status** shows the LAN sensor ok, and the Traffic
-   page's **LAN** tab fills in.
+The `sensor` service is already in `deploy/portainer-compose.yml`, with 0 replicas.
+
+1. Make a long random token, on the NAS (System → Shell) or any machine:
+   `openssl rand -hex 24`.
+2. In the stack's environment variables in Portainer, add `TCOP_SENSOR_ENABLED=1` and
+   `TCOP_SENSOR_TOKEN=<token>`, plus any of the settings below, and update the stack.
+3. Within a couple of minutes **Status** shows the LAN sensor ok, and the Traffic page's
+   **LAN** tab fills in. (With the token set but the sensor not running, the `sensor` health
+   check warns, and after 30 minutes alerts, until it reports.)
+
+To turn it off again, set `TCOP_SENSOR_ENABLED=0` (and clear the token to turn off its health
+check) and update the stack; compose removes the container.
 
 The sensor reaches the API from the host's own network at `TCOP_SENSOR_API_URL`
-(`http://127.0.0.1:8020`, the main stack's published port). If you changed
+(`http://127.0.0.1:8020`, the API's published port). If you changed
 `TCOP_API_PUBLISH_PORT`, change it to match. If the API can't be reached, the sensor keeps up to
 200,000 flow buckets in memory and sends them with its next report; past that it drops new
 ones and says how many in its health check.
 
-| Variable (sensor stack) | Purpose |
+| Variable | Purpose |
 |---|---|
-| `TCOP_SENSOR_TOKEN` | Required; the same as the main stack's. |
+| `TCOP_SENSOR_ENABLED` | `1` runs the sensor, `0` (the default) leaves it out. |
+| `TCOP_SENSOR_TOKEN` | Required: the API accepts the sensor's reports only with it. |
 | `TCOP_SENSOR_API_URL` | Where it reaches the API (default `http://127.0.0.1:8020`). |
 | `TCOP_SENSOR_SUBNETS` | Client networks that count as the LAN (default the private ranges: `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7,fe80::/10`). Narrow it to your LAN, e.g. `192.0.2.0/24`, to leave out VPN or IoT networks. |
 | `TCOP_SENSOR_OUTBOUND` | Also record the NAS's outbound connections (default `true`). |
@@ -76,7 +78,7 @@ Reading conntrack events takes `CAP_NET_ADMIN` in the host's network namespace, 
 sensor has `network_mode: host` and that one capability. It runs as root inside the container
 because Docker gives a non-root user no effective capabilities, and file capabilities don't
 work with `no-new-privileges`, which stays on. Everything else is
-locked down as in the main stack: every other capability dropped, a read-only filesystem, a
+locked down as for the other containers: every other capability dropped, a read-only filesystem, a
 process and memory limit. It has no database access and no secret but its own token: it can
 only POST counts to the API.
 

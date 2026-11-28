@@ -27,8 +27,8 @@ a redeploy has landed.
 | `docker-proxy` | read-only container list for the watcher, so the app never gets the Docker socket |
 | `backup` | a `pg_dump` every `TCOP_BACKUP_INTERVAL_HOURS` into `${TCOP_DATA_DIR}/backups` ([backups.md](backups.md)) |
 
-The optional LAN traffic sensor is a second, separate stack from the same repository
-(`deploy/portainer-sensor-compose.yml`), because it's the one privileged container; see
+The stack also defines the optional LAN traffic `sensor`, the one privileged container. It
+has 0 replicas, so it isn't created, until you set `TCOP_SENSOR_ENABLED=1`; see
 [lan-traffic.md](lan-traffic.md#deploying-it).
 
 ## One-time setup
@@ -89,7 +89,7 @@ Deploy, then check that `db`, `api`, `watcher`, `docker-proxy` and `backup` are 
 | `TCOP_APPRISE_URLS`, `TCOP_PUBLIC_URL` | Email alerts ([notifications.md](notifications.md)). |
 | `TCOP_METRICS_TOKEN` | Turns on `/metrics` for Prometheus ([metrics.md](metrics.md)). |
 | `TCOP_CLOUDFLARED_METRICS` | cloudflared connectors to read, when they can't be found through Docker ([exposure.md](exposure.md#cloudflared)). |
-| `TCOP_SENSOR_TOKEN` | Accepts reports from the optional LAN sensor stack ([lan-traffic.md](lan-traffic.md)). |
+| `TCOP_SENSOR_ENABLED`, `TCOP_SENSOR_TOKEN` | Run the optional LAN sensor ([lan-traffic.md](lan-traffic.md)). |
 | `TZ` | Time zone for the daily digest and logs, e.g. `America/Chicago` (default UTC). |
 | `TCOP_API_PUBLISH_PORT` | Host port for the UI (default 8020; network_mapper uses 8000, nas_scanner 8010). `127.0.0.1:8020` publishes it on loopback only, for a reverse proxy on the host. |
 | `TCOP_IMAGE` | Override the image, e.g. to pin an older `sha-` tag. Normally unset. |

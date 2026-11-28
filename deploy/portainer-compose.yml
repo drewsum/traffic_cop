@@ -188,5 +188,48 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  # The optional LAN traffic sensor (docs/lan-traffic.md). Off unless TCOP_SENSOR_ENABLED=1
+  # (with TCOP_SENSOR_TOKEN set): 0 replicas means compose never creates it.
+  #
+  # The one privileged container: it reads the kernel's connection tracking events, so it
+  # needs the host's network namespace and CAP_NET_ADMIN (nothing else), and it runs as root
+  # because a capability added to a non-root user is dropped when it starts a program, and
+  # no-new-privileges stays on. It gets none of x-tcop-env (no database URL, no other
+  # secret): it only POSTs its counts to the API's published port with TCOP_SENSOR_TOKEN.
+  sensor:
+    # Rewritten by .github/workflows/release.yml on every push to main; keep it on one line.
+    image: ${TCOP_IMAGE:-ghcr.io/drewsum/traffic_cop:sha-d013c0f}
+    command: ["tcop", "sensor"]
+    deploy:
+      replicas: ${TCOP_SENSOR_ENABLED:-0}
+    network_mode: host
+    user: "0"
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: ${TCOP_SENSOR_MEMORY_LIMIT:-256m}
+    environment:
+      TCOP_SENSOR_TOKEN: ${TCOP_SENSOR_TOKEN:-}
+      TCOP_SENSOR_API_URL: ${TCOP_SENSOR_API_URL:-}
+      TCOP_SENSOR_SUBNETS: ${TCOP_SENSOR_SUBNETS:-}
+      TCOP_SENSOR_OUTBOUND: ${TCOP_SENSOR_OUTBOUND:-}
+      TCOP_LOG_LEVEL: ${TCOP_LOG_LEVEL:-}
+      TZ: ${TZ:-UTC}
+    healthcheck:
+      # Touched after every report the API accepts (one a minute).
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/tmp/tcop-sensor-heartbeat') > 300)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 2m
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   geoip:

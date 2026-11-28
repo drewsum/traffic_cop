@@ -87,7 +87,7 @@ async def run_sensor(settings: Settings, now: datetime | None = None) -> None:
         health.record(
             "sensor",
             "disabled",
-            "The LAN sensor is off: set TCOP_SENSOR_TOKEN and deploy the sensor stack "
+            "The LAN sensor is off: set TCOP_SENSOR_ENABLED=1 and TCOP_SENSOR_TOKEN in the stack "
             "(docs/lan-traffic.md).",
         )
         return

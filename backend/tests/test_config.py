@@ -48,14 +48,21 @@ INTERNAL = {"api_host", "api_port", "web_dist_dir", "git_sha", "backup_dir", "pg
             "geoip_dir", "watcher_heartbeat_file", "watcher_tick_seconds"}  # fmt: skip
 
 
-# Read only by `tcop sensor`, which has its own stack.
+# Read only by `tcop sensor`, which has its own environment in the stack.
 SENSOR_ONLY = {"sensor_api_url", "sensor_subnets", "sensor_outbound"}
 
 
-def test_the_sensor_stack_gets_the_token():
+def _sensor_service(compose: str) -> str:
+    start = compose.index("\n  sensor:\n")
+    return compose[start : compose.index("\n\n", start + 1)]
+
+
+def test_the_sensor_service_is_off_by_default_and_gets_no_app_secrets():
     root = Path(__file__).resolve().parents[2]
-    sensor = (root / "deploy" / "portainer-sensor-compose.yml").read_text()
+    sensor = _sensor_service((root / "deploy" / "portainer-compose.yml").read_text())
+    assert "replicas: ${TCOP_SENSOR_ENABLED:-0}" in sensor
     assert "      TCOP_SENSOR_TOKEN: " in sensor
+    assert "tcop-env" not in sensor and "DATABASE_URL" not in sensor
 
 
 def test_every_setting_reaches_the_server_stack_and_the_example():
@@ -64,11 +71,11 @@ def test_every_setting_reaches_the_server_stack_and_the_example():
     root = Path(__file__).resolve().parents[2]
     compose = (root / "deploy" / "portainer-compose.yml").read_text()
     example = (root / ".env.example").read_text()
-    sensor = (root / "deploy" / "portainer-sensor-compose.yml").read_text()
+    sensor = _sensor_service(compose)
     for name in set(Settings.model_fields) - INTERNAL:
         var = f"TCOP_{name.upper()}"
         if name in SENSOR_ONLY:
-            assert f"      {var}: " in sensor, f"{var} is missing from the sensor stack"
+            assert f"      {var}: " in sensor, f"{var} is missing from the sensor service"
         else:
             assert f"  {var}: " in compose, f"{var} is missing from x-tcop-env"
         if name != "database_url":  # compose builds it from the POSTGRES_* values
