@@ -17,7 +17,13 @@ const RULE_NAMES: Record<string, string> = {
   volume_spike: "Traffic spike",
   unknown_host: "Unknown hostname",
   cf_blocked: "Cloudflare blocked",
+  lan_new_device: "New LAN device",
+  lan_port_scan: "LAN port scan",
+  lan_brute_force: "LAN brute force",
+  lan_spike: "LAN traffic spike",
+  outbound_bad_ip: "Outbound to a bad IP",
 };
+const LAN_KINDS = ["lan", "lan_port", "outbound"];
 
 function Status({ status }: { status: string }) {
   return <span className={status === "open" ? "tag" : "tag quiet"}>{status}</span>;
@@ -55,9 +61,12 @@ export function Threats({ route }: { route: Route }) {
           <option value="suspicious">Suspicious</option>
         </select>
         <select aria-label="Kind" value={f.kind} onChange={(e) => update({ ...f, kind: e.target.value })}>
-          <option value="">IPs and hostnames</option>
+          <option value="">Every kind</option>
           <option value="ip">IPs</option>
           <option value="host">Hostnames (traffic spikes)</option>
+          <option value="lan">LAN devices</option>
+          <option value="lan_port">NAS ports (LAN spikes)</option>
+          <option value="outbound">Outbound from the NAS</option>
         </select>
         <form
           className="search"
@@ -221,6 +230,24 @@ function Evidence({ f }: { f: FindingDetail }) {
             <dd>{e.countries.join(", ")}</dd>
           </div>
         )}
+        {e.name && (
+          <div>
+            <dt>Name</dt>
+            <dd className="mono small">{e.name}</dd>
+          </div>
+        )}
+        {e.connections !== undefined && (
+          <div>
+            <dt>Connections</dt>
+            <dd>{e.connections.toLocaleString()}</dd>
+          </div>
+        )}
+        {!!e.ports?.length && (
+          <div>
+            <dt>Ports</dt>
+            <dd className="mono small">{e.ports.join(", ")}</dd>
+          </div>
+        )}
       </dl>
     </section>
   );
@@ -266,17 +293,24 @@ export function FindingPage({ id }: { id: number }) {
             </div>
           </div>
           {ack.error && <p className="error">{ack.error.message}</p>}
-          {f.kind === "ip" && (
+          {(f.kind === "ip" || f.kind === "outbound") && (
             <p className="small">
               <IpLink ip={f.subject} />: everything known about this IP.
             </p>
           )}
           <Evidence f={f} />
-          <section>
-            <h2 className="section-title">{f.kind === "ip" ? "Its requests" : "Requests to this hostname"}</h2>
-            <TrafficTable rows={f.requests} showIp={f.kind !== "ip"} />
-            {f.requests.length >= 200 && <p className="muted small">The newest 200.</p>}
-          </section>
+          {LAN_KINDS.includes(f.kind) ? (
+            <p className="small">
+              Its connections are on the <a href="#/traffic?tab=lan">Traffic page's LAN tab</a>. LAN devices are never put on
+              the Cloudflare blocklist.
+            </p>
+          ) : (
+            <section>
+              <h2 className="section-title">{f.kind === "ip" ? "Its requests" : "Requests to this hostname"}</h2>
+              <TrafficTable rows={f.requests} showIp={f.kind !== "ip"} />
+              {f.requests.length >= 200 && <p className="muted small">The newest 200.</p>}
+            </section>
+          )}
         </>
       )}
     </div>

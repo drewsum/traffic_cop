@@ -15,8 +15,13 @@ log = logging.getLogger(__name__)
 
 BATCH = 10_000
 # Table -> its time column. Names are fixed here, never user input.
-TRAFFIC_TABLES = {"requests": "minute", "security_events": "at"}
-HISTORY_TABLES = {"exposure_events": "at", "findings": "last_seen", "notifications": "created_at"}
+TRAFFIC_TABLES = {"requests": "minute", "security_events": "at", "lan_flows": "minute"}
+HISTORY_TABLES = {
+    "exposure_events": "at",
+    "findings": "last_seen",
+    "notifications": "created_at",
+    "lan_devices": "last_seen",
+}
 # What's known about IPs not looked up for that long (looked up again if they come back).
 _STALE_INTEL = text("""
     DELETE FROM ip_intel

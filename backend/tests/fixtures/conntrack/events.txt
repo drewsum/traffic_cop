@@ -1,0 +1,14 @@
+    [NEW] tcp      6 120 SYN_SENT src=10.20.0.50 dst=10.20.0.10 sport=51234 dport=445 [UNREPLIED] src=10.20.0.10 dst=10.20.0.50 sport=445 dport=51234
+ [UPDATE] tcp      6 60 SYN_RECV src=10.20.0.50 dst=10.20.0.10 sport=51234 dport=445 src=10.20.0.10 dst=10.20.0.50 sport=445 dport=51234
+[DESTROY] tcp      6 src=10.20.0.50 dst=10.20.0.10 sport=51234 dport=445 packets=12 bytes=2345 src=10.20.0.10 dst=10.20.0.50 sport=445 dport=51234 packets=10 bytes=34567 [ASSURED]
+    [NEW] tcp      6 120 SYN_SENT src=172.18.0.5 dst=11.1.2.3 sport=40112 dport=443 [UNREPLIED] src=11.1.2.3 dst=10.20.0.10 sport=443 dport=40112
+    [NEW] udp      17 30 src=10.20.0.10 dst=1.1.1.1 sport=53000 dport=53 [UNREPLIED] src=1.1.1.1 dst=10.20.0.10 sport=53 dport=53000
+    [NEW] tcp      6 120 SYN_SENT src=172.18.0.5 dst=172.18.0.6 sport=40200 dport=5432 [UNREPLIED] src=172.18.0.6 dst=172.18.0.5 sport=5432 dport=40200
+    [NEW] tcp      6 120 SYN_SENT src=172.18.0.5 dst=10.20.0.10 sport=40300 dport=8096 [UNREPLIED] src=10.20.0.10 dst=172.18.0.5 sport=8096 dport=40300
+    [NEW] udp      17 30 src=10.20.0.10 dst=10.20.0.1 sport=53001 dport=53 [UNREPLIED] src=10.20.0.1 dst=10.20.0.10 sport=53 dport=53001
+    [NEW] icmp     1 30 src=10.20.0.50 dst=10.20.0.10 type=8 code=0 id=7 [UNREPLIED] src=10.20.0.10 dst=10.20.0.50 type=0 code=0 id=7
+[1764331200.123456]	    [NEW] tcp      6 120 SYN_SENT src=10.20.0.51 dst=10.20.0.10 sport=40000 dport=22 [UNREPLIED] src=10.20.0.10 dst=10.20.0.51 sport=22 dport=40000
+    [NEW] tcp      6 120 SYN_SENT src=fe80::1234 dst=fe80::10 sport=50000 dport=445 [UNREPLIED] src=fe80::10 dst=fe80::1234 sport=445 dport=50000
+    [NEW] tcp      6 120 SYN_SENT src=11.9.9.9 dst=10.20.0.10 sport=50001 dport=443 [UNREPLIED] src=10.20.0.10 dst=11.9.9.9 sport=443 dport=50001
+[DESTROY] udp      17 src=10.20.0.10 dst=1.1.1.1 sport=53000 dport=53 src=1.1.1.1 dst=10.20.0.10 sport=53 dport=53000
+conntrack v1.4.7 (conntrack-tools): 0 flow events have been shown.

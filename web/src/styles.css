@@ -205,6 +205,7 @@ button.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
 .segmented button { border: none; border-radius: 0; padding: 4px 10px; font-size: 13px; }
 .segmented button + button { border-left: 1px solid var(--line); }
 .segmented button.on { background: var(--accent-soft); color: var(--accent); font-weight: 550; }
+.source-tabs { align-self: flex-start; justify-self: start; width: fit-content; }
 td.domain { overflow-wrap: anywhere; }
 td.blocked { color: var(--bad); }
 .rule-form { margin: 0 0 10px; }

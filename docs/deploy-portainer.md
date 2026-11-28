@@ -27,6 +27,10 @@ a redeploy has landed.
 | `docker-proxy` | read-only container list for the watcher, so the app never gets the Docker socket |
 | `backup` | a `pg_dump` every `TCOP_BACKUP_INTERVAL_HOURS` into `${TCOP_DATA_DIR}/backups` ([backups.md](backups.md)) |
 
+The optional LAN traffic sensor is a second, separate stack from the same repository
+(`deploy/portainer-sensor-compose.yml`), because it's the one privileged container; see
+[lan-traffic.md](lan-traffic.md#deploying-it).
+
 ## One-time setup
 
 1. **Dataset.** Create a dataset for the app (Generic preset), e.g.
@@ -85,6 +89,7 @@ Deploy, then check that `db`, `api`, `watcher`, `docker-proxy` and `backup` are 
 | `TCOP_APPRISE_URLS`, `TCOP_PUBLIC_URL` | Email alerts ([notifications.md](notifications.md)). |
 | `TCOP_METRICS_TOKEN` | Turns on `/metrics` for Prometheus ([metrics.md](metrics.md)). |
 | `TCOP_CLOUDFLARED_METRICS` | cloudflared connectors to read, when they can't be found through Docker ([exposure.md](exposure.md#cloudflared)). |
+| `TCOP_SENSOR_TOKEN` | Accepts reports from the optional LAN sensor stack ([lan-traffic.md](lan-traffic.md)). |
 | `TZ` | Time zone for the daily digest and logs, e.g. `America/Chicago` (default UTC). |
 | `TCOP_API_PUBLISH_PORT` | Host port for the UI (default 8020; network_mapper uses 8000, nas_scanner 8010). `127.0.0.1:8020` publishes it on loopback only, for a reverse proxy on the host. |
 | `TCOP_IMAGE` | Override the image, e.g. to pin an older `sha-` tag. Normally unset. |
@@ -95,7 +100,7 @@ Deploy, then check that `db`, `api`, `watcher`, `docker-proxy` and `backup` are 
 Every long-running container has a Docker health check: the api answers `/api/health`, and the
 watcher and backup touch a heartbeat file that must stay fresh. Inside the app, **Status**
 shows each job's own check (Cloudflare ingest, tunnels, the LAN and WAN checks, feeds, GeoIP,
-detection, the blocklist sync, the backup), and a check that stays in trouble for 30 minutes
+detection, the blocklist sync, the backup, the LAN sensor), and a check that stays in trouble for 30 minutes
 sends an alert.
 
 How the containers are locked down is in [security.md](security.md).

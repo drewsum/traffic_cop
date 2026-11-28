@@ -17,6 +17,7 @@ const CHECK_NAMES: Record<string, string> = {
   lan_scan: "LAN scan",
   cloudflared: "cloudflared",
   access: "Cloudflare Access",
+  sensor: "LAN sensor",
   geoip: "GeoIP",
   feeds: "Threat feeds",
   abuseipdb: "AbuseIPDB",

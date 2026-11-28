@@ -28,7 +28,8 @@ class Settings(BaseSettings):
         env_prefix="TCOP_", env_file=".env", extra="ignore", env_ignore_empty=True
     )
 
-    database_url: str = Field(description="SQLAlchemy URL, e.g. postgresql+psycopg://...")
+    # SQLAlchemy URL, e.g. postgresql+psycopg://... Every role needs it but the sensor.
+    database_url: str = ""
 
     # --- Cloudflare (docs/cloudflare.md) ------------------------------------------------
     # API token with Zone Analytics read, Zone DNS read and Account Cloudflare Tunnel read
@@ -60,6 +61,22 @@ class Settings(BaseSettings):
     # Blank: every running cloudflared container that publishes a port, on nas_host.
     cloudflared_metrics: str = ""
 
+    # --- LAN traffic sensor (docs/lan-traffic.md) --------------------------------------
+    # Shared by the sensor and the API: the sensor reports its flows with it. Unset: no
+    # sensor (its reports are refused, and its health check is off).
+    sensor_token: SecretStr | None = None
+    # Sensor only: where it reaches the API from the host's network.
+    sensor_api_url: str = "http://127.0.0.1:8020"
+    # Sensor only: client networks that count as the LAN, comma separated CIDRs.
+    sensor_subnets: str = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7,fe80::/10"
+    # Sensor only: also record the NAS's connections out to the internet, which detection
+    # checks against the threat feeds.
+    sensor_outbound: bool = True
+    # Distinct NAS ports one LAN client touches within 10 minutes that count as a port
+    # scan, and connections to a login port (SSH, SMB, ...) that count as brute force.
+    lan_port_scan_threshold: int = Field(default=15, ge=2)
+    lan_brute_force_threshold: int = Field(default=30, ge=2)
+
     # --- Threat intel (docs/intel.md) --------------------------------------------------
     # Built-in feeds to use, comma separated (firehol_level1, spamhaus_drop, blocklist_de,
     # cins_army, et_compromised, tor_exits). Blank: all of them; "none": none.
@@ -81,7 +98,8 @@ class Settings(BaseSettings):
     malicious_score: int = Field(default=100, ge=1)
     # Per-rule multipliers, rule=weight, comma separated ("geo=0.5,cf_blocked=0"); 0 turns
     # a rule off. Rules: feed_hit, scanner_ua, exploit_path, brute_force, enumeration, geo,
-    # volume_spike, unknown_host, cf_blocked.
+    # volume_spike, unknown_host, cf_blocked; on the LAN, lan_new_device, lan_port_scan,
+    # lan_brute_force, lan_spike and outbound_bad_ip.
     rule_weights: str = ""
     # Countries your own visitors come from, ISO codes, comma separated ("US,CA"): visits
     # from anywhere else score a little. Blank: no home countries.
@@ -175,6 +193,8 @@ class Settings(BaseSettings):
         "feed_token",
         "metrics_token",
         "cloudflared_metrics",
+        "sensor_token",
+        "sensor_subnets",
         mode="before",
     )
     @classmethod
@@ -193,6 +213,8 @@ class Settings(BaseSettings):
                 "allow_ips",
                 "cloudflared_metrics",
             )
+            if info.field_name == "sensor_subnets":
+                return cls.model_fields["sensor_subnets"].default
             return "" if info.field_name in blank else None
         return value
 
@@ -203,6 +225,11 @@ class Settings(BaseSettings):
     @property
     def cf_tunnel_id_list(self) -> list[str]:
         return _csv(self.cf_tunnel_ids)
+
+    def require_database_url(self) -> str:
+        if not self.database_url:
+            raise MissingSettingError("database_url")
+        return self.database_url
 
     def require(self, name: str):
         value = getattr(self, name)

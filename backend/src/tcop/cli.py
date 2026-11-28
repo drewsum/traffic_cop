@@ -41,6 +41,14 @@ def cmd_watcher(_: argparse.Namespace) -> None:
     asyncio.run(run(get_settings()))
 
 
+def cmd_sensor(_: argparse.Namespace) -> None:
+    import asyncio
+
+    from tcop.sensor.main import run
+
+    asyncio.run(run(get_settings()))
+
+
 def cmd_backup(args: argparse.Namespace) -> None:
     from tcop.backup import run_backups
 
@@ -77,6 +85,9 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser(
         "watcher", help="run ingest, exposure, intel, detection and alerts on their schedules"
     ).set_defaults(func=cmd_watcher)
+    sub.add_parser(
+        "sensor", help="report LAN connections from conntrack to the API (privileged)"
+    ).set_defaults(func=cmd_sensor)
     backup_p = sub.add_parser("backup", help="dump the database to TCOP_BACKUP_DIR on a schedule")
     backup_p.add_argument("--once", action="store_true", help="dump now, then exit")
     backup_p.set_defaults(func=cmd_backup)

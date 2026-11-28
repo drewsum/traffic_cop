@@ -194,6 +194,42 @@ class LanPort(Base):
     last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class LanFlow(Base):
+    """Connections in one minute from the conntrack sensor (docs/lan-traffic.md). ``in``: a
+    LAN client (``peer``) to a NAS port; ``out``: the NAS to an internet address (``peer``)
+    on its ``port``. ``bytes`` (both directions) is None without conntrack accounting."""
+
+    __tablename__ = "lan_flows"
+    __table_args__ = (
+        UniqueConstraint("minute", "direction", "peer", "port", "proto", name="uq_lan_flows"),
+        Index("ix_lan_flows_minute", "minute"),
+        Index("ix_lan_flows_peer_minute", "peer", "minute"),
+        Index("ix_lan_flows_port_minute", "port", "minute"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    minute: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    direction: Mapped[str] = mapped_column(String(3))  # in | out
+    peer: Mapped[str] = mapped_column(INET)
+    port: Mapped[int] = mapped_column(Integer)
+    proto: Mapped[str] = mapped_column(String(3))  # tcp | udp
+    connections: Mapped[int] = mapped_column(Integer)
+    bytes: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class LanDevice(Base):
+    """A LAN client the sensor has seen connect to the NAS, with its reverse DNS name."""
+
+    __tablename__ = "lan_devices"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    ip: Mapped[str] = mapped_column(INET, unique=True)
+    name: Mapped[str | None] = mapped_column(Text)
+    name_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    first_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class WanPort(Base):
     """A port Shodan InternetDB has seen open on the WAN IP."""
 
@@ -290,7 +326,7 @@ class Finding(Base):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    kind: Mapped[str] = mapped_column(String(8))  # ip | host
+    kind: Mapped[str] = mapped_column(String(8))  # ip | host | lan | lan_port | outbound
     subject: Mapped[str] = mapped_column(Text)  # the IP or hostname
     status: Mapped[str] = mapped_column(String(16))  # open | acknowledged
     verdict: Mapped[str] = mapped_column(String(16))  # suspicious | malicious

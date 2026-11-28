@@ -15,6 +15,7 @@ from tcop.api import (
     exposure,
     findings,
     intel,
+    lan,
     metrics,
     notify,
     status,
@@ -137,6 +138,8 @@ def create_app() -> FastAPI:
     app.include_router(blocklist.router)
     app.include_router(blocklist.feed_router)
     app.include_router(metrics.router)
+    app.include_router(lan.router)
+    app.include_router(lan.sensor_router)
     _mount_spa(app, settings.web_dist_dir)
     return app
 

@@ -117,9 +117,14 @@ REQUESTS_SHOWN = 200
 @router.get("/findings/{finding_id}", response_model=FindingDetail)
 def finding_detail(finding_id: int, db: DB) -> FindingDetail:
     f = _get(db, finding_id)
-    match = Request.ip == f.subject if f.kind == "ip" else Request.host == f.subject
-    rows = db.scalars(
-        select(Request).where(match).order_by(Request.minute.desc()).limit(REQUESTS_SHOWN)
+    # LAN findings have no Cloudflare requests; their flows are on the Traffic page's LAN tab.
+    match = {"ip": Request.ip == f.subject, "host": Request.host == f.subject}.get(f.kind)
+    rows = (
+        db.scalars(
+            select(Request).where(match).order_by(Request.minute.desc()).limit(REQUESTS_SHOWN)
+        )
+        if match is not None
+        else []
     )
     return FindingDetail(
         **_out(f),

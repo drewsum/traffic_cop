@@ -49,6 +49,7 @@ HEALTH_LABELS = {
     "lan_scan": "The LAN scan",
     "cloudflared": "cloudflared",
     "access": "The Cloudflare Access check",
+    "sensor": "The LAN sensor",
     "feeds": "The threat feeds",
     "geoip": "GeoIP",
     "abuseipdb": "AbuseIPDB",
@@ -152,6 +153,16 @@ def _where(intel: IpIntel | None) -> str:
     return ", ".join(p for p in parts if p)
 
 
+# How each kind of finding reads in an alert title: "malicious <what> <subject>".
+WHAT = {
+    "ip": "IP",
+    "host": "traffic spike on",
+    "lan": "LAN device",
+    "lan_port": "LAN traffic spike on",
+    "outbound": "outbound connection to",
+}
+
+
 def _why(f: Finding, n: int = 3) -> list[str]:
     rules = (f.evidence or {}).get("rules") or []
     return [f"{r['summary']} (+{r['points']})" for r in rules[:n]]
@@ -163,7 +174,7 @@ def compose_findings(rows: list[tuple[Finding, IpIntel | None]], notifier: Notif
     level = "failure" if worst.verdict == "malicious" else "warning"
     if len(rows) == 1:
         f, intel = rows[0]
-        what = "IP" if f.kind == "ip" else "traffic spike on"
+        what = WHAT.get(f.kind, f.kind)
         title = f"{PREFIX}: {f.verdict} {what} {f.subject}"
         if f.reopened:
             title += " (back again)"
@@ -175,6 +186,10 @@ def compose_findings(rows: list[tuple[Finding, IpIntel | None]], notifier: Notif
             lines.append(f"Hostnames: {', '.join(map(str, evidence['hosts']))}")
         if evidence.get("requests"):
             lines.append(f"Requests: {evidence['requests']:,} in the window")
+        if evidence.get("name"):
+            lines.append(f"Name: {evidence['name']}")
+        if evidence.get("connections"):
+            lines.append(f"Connections: {evidence['connections']:,} in the window")
         lines += ["", "Why:"] + [f"• {w}" for w in _why(f)]
         if f.kind == "ip" and f.verdict == "malicious":
             lines += ["", "It's on the blocklist now."]

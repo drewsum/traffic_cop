@@ -25,6 +25,7 @@ from tcop.db.models import (
     Finding,
     HealthCheck,
     Hostname,
+    LanFlow,
     LanPort,
     Notification,
     SyncCursor,
@@ -37,6 +38,7 @@ from tcop.db.models import (
 from tcop.exposure.access import LOGIN
 from tcop.exposure.cloudflare import UP
 from tcop.exposure.jobs import CLOUDFLARED_STATE
+from tcop.lan.store import STATE as SENSOR_STATE
 
 router = APIRouter(tags=["metrics"])
 _failures = FailedLogins()
@@ -228,6 +230,25 @@ def collect(db, now: datetime) -> str:
         "Smoothed round-trip time to the edge.",
         [(lb, c["rtt_ms"]) for lb, c in c_label],
     )
+
+    lan_flows = db.execute(
+        select(LanFlow.proto, LanFlow.port, func.sum(LanFlow.connections))
+        .where(LanFlow.direction == "in", LanFlow.minute >= hour)
+        .group_by(LanFlow.proto, LanFlow.port)
+    ).all()
+    out.gauge(
+        "tcop_lan_connections_1h",
+        "LAN connections per NAS port in the last hour, from the sensor.",
+        [({"proto": proto, "port": port}, n) for proto, port, n in lan_flows],
+    )
+    sensor = state.get(db, SENSOR_STATE) or {}
+    if sensor.get("last_report"):
+        age = now - datetime.fromisoformat(sensor["last_report"])
+        out.gauge(
+            "tcop_sensor_report_age_seconds",
+            "Seconds since the LAN sensor's last report.",
+            [({}, round(age.total_seconds()))],
+        )
     return out.text()
 
 

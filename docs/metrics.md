@@ -52,6 +52,8 @@ are; `rate()` doesn't apply.
 | `tcop_cloudflared_requests_total` | `connector` | Counter: requests it proxied (cloudflared's own, reset when it restarts) |
 | `tcop_cloudflared_request_errors_total` | `connector` | Counter: requests that couldn't reach the service |
 | `tcop_cloudflared_rtt_milliseconds` | `connector` | Smoothed round-trip time to the edge |
+| `tcop_lan_connections_1h` | `proto`, `port` | LAN connections per NAS port in the last hour, from the [LAN sensor](lan-traffic.md) |
+| `tcop_sensor_report_age_seconds` | | Seconds since the LAN sensor's last report (absent before the first) |
 
 Some alert rules to start from:
 

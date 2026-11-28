@@ -24,10 +24,12 @@ from tcop.blocklist import store
 from tcop.config import Settings
 from tcop.db import get_sessionmaker
 from tcop.db.models import Finding, Hostname
-from tcop.detect import rules
+from tcop.detect import lan, rules
+from tcop.detect.lan import LAN_RULES, Flow, LanConfig, LanContext
 from tcop.detect.rules import Config, Context, Row
 from tcop.detect.score import Score, Thresholds, parse_weights, score
 from tcop.intel import feeds
+from tcop.lan.store import STATE as SENSOR_STATE
 
 log = logging.getLogger(__name__)
 
@@ -56,6 +58,11 @@ class Setup:
             probes=rules.parse_extra_probes(settings.extra_probe_paths),
             brute_force_threshold=settings.brute_force_threshold,
             enumeration_threshold=settings.enumeration_threshold,
+            spike_factor=settings.spike_factor,
+        )
+        self.lan = LanConfig(
+            port_scan_threshold=settings.lan_port_scan_threshold,
+            brute_force_threshold=settings.lan_brute_force_threshold,
             spike_factor=settings.spike_factor,
         )
         self.allow: list[Network] = store.settings_allow(settings.allow_ips)
@@ -219,6 +226,31 @@ def apply(
     """Open, update and reopen findings from one window's scores. ``history``: the window
     is from the first run's backfill, so new findings count as already alerted."""
     activity = _activity(ctx)
+    return apply_scores(
+        session,
+        setup,
+        scores,
+        {k: (v[0], v[1]) for k, v in activity.items()},
+        lambda s: _evidence(s, setup, ctx, activity.get((s.kind, s.subject))),
+        at,
+        history,
+    )
+
+
+Span = tuple[datetime, datetime]
+
+
+def apply_scores(
+    session: Session,
+    setup: Setup,
+    scores: dict[tuple[str, str], Score],
+    activity: dict[tuple[str, str], Span],
+    evidence_of,
+    at: datetime,
+    history: bool = False,
+) -> Counter:
+    """The findings side of ``apply``, for any kind of subject: ``activity`` is when each
+    subject was first and last seen in the window, ``evidence_of(score)`` its evidence."""
     subjects = {k for k in activity} | set(scores)
     existing = {
         (f.kind, f.subject): f
@@ -235,7 +267,7 @@ def apply(
         if verdict is None:
             continue
         first, last = (activity[key][0], activity[key][1]) if key in activity else (at, at)
-        evidence = _evidence(s, setup, ctx, activity.get(key))
+        evidence = evidence_of(s)
         finding = existing.get(key)
         if finding is None:
             session.add(
@@ -293,6 +325,133 @@ def detect_window(
     return counts, len({r.ip for r in ctx.rows} | set(ctx.cf_actions))
 
 
+# --- LAN (docs/lan-traffic.md) --------------------------------------------------------
+
+_LAN_FLOWS = text("""
+    SELECT minute, direction, host(peer), port, proto, connections, bytes
+    FROM lan_flows WHERE minute >= :since AND minute < :until
+""")
+_LAN_DEVICES = text("""
+    SELECT host(ip), first_seen, name FROM lan_devices WHERE ip = ANY(CAST(:ips AS inet[]))
+""")
+_LAN_HOURLY = text("""
+    SELECT proto, port, date_bin('1 hour', minute, TIMESTAMPTZ '2000-01-01 00:00+00') AS hour,
+           sum(connections), coalesce(sum(bytes), 0)
+    FROM lan_flows
+    WHERE direction = 'in' AND minute >= :since AND minute < :until
+      AND NOT peer <<= ANY(CAST(:allow AS inet[]))
+    GROUP BY proto, port, hour
+""")
+LAN_LEARNING = timedelta(days=1)
+# A flow's subject, for acknowledgements: inbound ones are LAN clients, outbound internet IPs.
+_FLOW_KIND = {lan.IN: lan.LAN, lan.OUT: lan.OUTBOUND}
+
+
+def build_lan_context(
+    session: Session,
+    setup: Setup,
+    since: datetime,
+    until: datetime,
+    acked: dict[tuple[str, str], datetime],
+) -> LanContext:
+    """The window's LAN flows, leaving out allowlisted peers and an acknowledged subject's
+    flows from before its acknowledgement."""
+    nets = allowlist(session, setup)
+    cache: dict[str, bool] = {}
+    params = {"since": since, "until": until}
+    flows = []
+    for minute, direction, peer, port, proto, n, b in session.execute(_LAN_FLOWS, params):
+        if _allowed(peer, nets, cache):
+            continue
+        since_ack = acked.get((_FLOW_KIND[direction], peer))
+        if since_ack is not None and minute <= since_ack:
+            continue
+        flows.append(Flow(minute, direction, peer, port, proto, n, b))
+    clients = sorted({f.peer for f in flows if f.direction == lan.IN})
+    first_seen, names = {}, {}
+    for ip, first, name in session.execute(_LAN_DEVICES, {"ips": clients}):
+        first_seen[ip] = first
+        if name:
+            names[ip] = name
+    remote = sorted({f.peer for f in flows if f.direction == lan.OUT})
+    bad = {
+        ip: [h.feed for h in found if h.kind == feeds.MALICIOUS]
+        for ip, found in feeds.hits(session, remote).items()
+    }
+    hourly: dict[str, dict[datetime, tuple[int, int]]] = defaultdict(dict)
+    hourly_params = {
+        "since": since - timedelta(days=lan.SPIKE_DAYS),
+        "until": until,
+        "allow": [str(n) for n in nets],
+    }
+    for proto, port, hour, n, b in session.execute(_LAN_HOURLY, hourly_params):
+        hourly[lan.port_key(proto, port)][hour.astimezone(UTC)] = (int(n), int(b))
+    sensor = state.get(session, SENSOR_STATE) or {}
+    first_report = sensor.get("first_report")
+    return LanContext(
+        since=since,
+        until=until,
+        flows=flows,
+        config=setup.lan,
+        first_seen=first_seen,
+        names=names,
+        learning_until=datetime.fromisoformat(first_report) + LAN_LEARNING
+        if first_report
+        else None,
+        hourly=dict(hourly),
+        feeds={ip: f for ip, f in bad.items() if f},
+        port_acked={s: t for (k, s), t in acked.items() if k == lan.LAN_PORT},
+    )
+
+
+def _lan_activity(ctx: LanContext) -> dict[tuple[str, str], list]:
+    """Per subject: first and last seen, connections, and ports (busiest first)."""
+    out: dict[tuple[str, str], list] = {}
+    for f in ctx.flows:
+        key = (_FLOW_KIND[f.direction], f.peer)
+        span = out.setdefault(key, [f.minute, f.minute, 0, Counter()])
+        span[0], span[1] = min(span[0], f.minute), max(span[1], f.minute)
+        span[2] += f.connections
+        span[3][f.port] += f.connections
+    for key, hours in ctx.hourly.items():
+        inside = [h for h in hours if ctx.since <= h < ctx.until]
+        if inside:
+            total = sum(hours[h][0] for h in inside)
+            port = int(key.partition("/")[2])
+            out[(lan.LAN_PORT, key)] = [
+                min(inside),
+                max(inside) + timedelta(hours=1),
+                total,
+                Counter({port: total}),
+            ]
+    return out
+
+
+def detect_lan_window(
+    session: Session, setup: Setup, since: datetime, until: datetime
+) -> tuple[Counter, int]:
+    """Score one window of LAN flows and apply it to the findings. Returns the finding
+    counts and how many peers were scored."""
+    ctx = build_lan_context(session, setup, since, until, _acked(session))
+    scores = score(ctx, setup.weights, LAN_RULES)
+    activity = _lan_activity(ctx)
+
+    def evidence(s: Score) -> dict:
+        a = activity.get((s.kind, s.subject))
+        return {
+            "rules": s.evidence(setup.weights),
+            "window": {"since": since.isoformat(), "until": until.isoformat()},
+            "connections": a[2] if a else 0,
+            "ports": [p for p, _ in a[3].most_common(10)] if a else [],
+            "name": ctx.names.get(s.subject),
+        }
+
+    counts = apply_scores(
+        session, setup, scores, {k: (v[0], v[1]) for k, v in activity.items()}, evidence, until
+    )
+    return counts, len({f.peer for f in ctx.flows})
+
+
 def backfill_windows(earliest: datetime | None, now: datetime) -> list[tuple[datetime, datetime]]:
     """The day-long windows before the live one, oldest first, covering stored traffic."""
     if earliest is None:
@@ -326,6 +485,11 @@ async def run(settings: Settings, now: datetime | None = None) -> None:
     with Session_() as session, session.begin():
         counts, scored = detect_window(session, setup, now - WINDOW, now)
         state.put(session, STATE, {"last_run": now.isoformat()})
+    lan_scored = 0
+    if settings.sensor_token is not None:
+        with Session_() as session, session.begin():
+            lan_counts, lan_scored = detect_lan_window(session, setup, now - WINDOW, now)
+        counts.update(lan_counts)
     if counts:
         log.info("detection: %s", dict(counts))
 
@@ -341,6 +505,7 @@ async def run(settings: Settings, now: datetime | None = None) -> None:
         "detection",
         "ok",
         f"{total:,} open finding{'' if total == 1 else 's'} ({malicious:,} malicious). "
-        f"Scored {scored:,} IPs from the last 24 hours.",
-        details={"open": open_by_verdict, "scored": scored, **counts},
+        f"Scored {scored:,} IPs from the last 24 hours"
+        + (f", and {lan_scored:,} LAN peers." if settings.sensor_token is not None else "."),
+        details={"open": open_by_verdict, "scored": scored, "lan_scored": lan_scored, **counts},
     )

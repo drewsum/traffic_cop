@@ -1,0 +1,8 @@
+[
+  {"ifindex": 1, "ifname": "lo", "addr_info": [{"family": "inet", "local": "127.0.0.1", "prefixlen": 8}, {"family": "inet6", "local": "::1", "prefixlen": 128}]},
+  {"ifindex": 2, "ifname": "eno1", "master": "br0", "addr_info": []},
+  {"ifindex": 3, "ifname": "br0", "addr_info": [{"family": "inet", "local": "10.20.0.10", "prefixlen": 24}, {"family": "inet6", "local": "fe80::10", "prefixlen": 64}]},
+  {"ifindex": 4, "ifname": "docker0", "addr_info": [{"family": "inet", "local": "172.17.0.1", "prefixlen": 16}, {"family": "inet6", "local": "fe80::42:acff:fe11:1", "prefixlen": 64}]},
+  {"ifindex": 5, "ifname": "br-0123456789ab", "addr_info": [{"family": "inet", "local": "172.18.0.1", "prefixlen": 16}]},
+  {"ifindex": 6, "ifname": "veth1a2b3c4", "addr_info": []}
+]

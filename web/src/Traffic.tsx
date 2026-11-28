@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { data, qs, type RequestRow } from "./api";
+import { LanTraffic } from "./Lan";
 import { FindingLine, IpLink, Verdict, ago, setQuery, statusClass, when, type Route } from "./util";
 
 const PAGE = 100;
@@ -80,6 +81,23 @@ export function TrafficTable({ rows, showIp = true }: { rows: (RequestRow & { ve
 }
 
 export function Traffic({ route }: { route: Route }) {
+  const lan = route.query.get("tab") === "lan";
+  return (
+    <div className="page">
+      <div className="segmented source-tabs" role="tablist" aria-label="Traffic source">
+        <button type="button" role="tab" className={lan ? undefined : "on"} aria-selected={!lan} onClick={() => setQuery("/traffic", {})}>
+          Internet (Cloudflare)
+        </button>
+        <button type="button" role="tab" className={lan ? "on" : undefined} aria-selected={lan} onClick={() => setQuery("/traffic", { tab: "lan" })}>
+          LAN
+        </button>
+      </div>
+      {lan ? <LanTraffic /> : <InternetTraffic route={route} />}
+    </div>
+  );
+}
+
+function InternetTraffic({ route }: { route: Route }) {
   const [filters, setFilters] = useState<Filters>(() => fromRoute(route));
   const [draft, setDraft] = useState<Filters>(filters);
   const [offset, setOffset] = useState(0);
@@ -103,7 +121,7 @@ export function Traffic({ route }: { route: Route }) {
   const total = q.data?.total ?? 0;
 
   return (
-    <div className="page">
+    <>
       <form className="card filters-form" onSubmit={submit}>
         <div className="filter-grid">
           <label>
@@ -198,7 +216,7 @@ export function Traffic({ route }: { route: Route }) {
       <p className="muted small">
         One row per client, request and minute. Counts are Cloudflare's estimates; exports hold at most 100,000 rows.
       </p>
-    </div>
+    </>
   );
 }
 

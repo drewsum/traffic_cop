@@ -53,6 +53,9 @@ address once a day. It needs no privileges, makes about 32 connections at a time
 (`TCOP_LAN_SCAN_PORTS` replaces that list, for example `22,80,443,8000-8100`) plus every
 published container port.
 
+With the optional [LAN sensor](lan-traffic.md), the table also shows when each port last had
+a connection from a LAN device, and the Traffic page's LAN tab shows who uses it.
+
 ## WAN
 
 Everything is meant to come in through the tunnels, which connect outward, so **no port

@@ -41,6 +41,10 @@ only add context to the others.
 The probe paths and user agents are in
 [`backend/src/tcop/detect/rules.py`](../backend/src/tcop/detect/rules.py).
 
+With the optional [LAN sensor](lan-traffic.md#detection), five more rules score LAN
+connections and the NAS's outbound connections the same way: `lan_new_device`,
+`lan_port_scan`, `lan_brute_force`, `lan_spike` and `outbound_bad_ip`.
+
 ## Tuning
 
 - **`TCOP_HOME_COUNTRIES`**: where your own visitors are (`US` or `US,CA`). Blank turns the
@@ -79,7 +83,7 @@ Counts are Cloudflare's estimates (busy periods are sampled), so thresholds are 
 
 | Request | Returns |
 |---|---|
-| `GET /api/findings` | Findings, newest activity first. Filters: `status` (open, acknowledged), `verdict` (suspicious, malicious), `kind` (ip, host), `q` (part of the IP or hostname); `limit`, `offset` |
+| `GET /api/findings` | Findings, newest activity first. Filters: `status` (open, acknowledged), `verdict` (suspicious, malicious), `kind` (ip, host, lan, lan_port, outbound), `q` (part of the IP or hostname); `limit`, `offset` |
 | `GET /api/findings/<id>` | One finding with its evidence and its newest 200 requests |
 | `POST /api/findings/<id>/ack` | Acknowledges it |
 | `GET /api/ip/<ip>` | Everything known about one IP ([threat intel](intel.md)) |

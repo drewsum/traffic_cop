@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 
 from tcop import state
 from tcop.api.deps import DB
+from tcop.api.lan import last_connections
 from tcop.config import get_settings
 from tcop.db.models import ExposureEvent, Hostname, LanPort, Request, Tunnel, WanPort
 from tcop.exposure.jobs import CLOUDFLARED_STATE
@@ -59,6 +60,7 @@ class LanPortOut(BaseModel):
     tunneled_by: list[str]  # empty: reachable on the LAN only
     first_seen: datetime
     last_seen: datetime
+    last_connection: datetime | None  # from a LAN client, by the sensor (docs/lan-traffic.md)
 
 
 class WanOut(BaseModel):
@@ -127,6 +129,7 @@ def exposure(db: DB, events: int = 100) -> ExposureOut:
 
     tunneled = tunneled_ports(hostnames, get_settings().nas_host)
     lan = db.scalars(select(LanPort).order_by(LanPort.open.desc(), LanPort.port)).all()
+    lan_last = last_connections(db)
     wan_state = state.get(db, "wan") or {}
     wan_open = db.scalars(select(WanPort.port).where(WanPort.open).order_by(WanPort.port)).all()
     recent = db.scalars(
@@ -175,6 +178,7 @@ def exposure(db: DB, events: int = 100) -> ExposureOut:
                 tunneled_by=tunneled.get(p.port, []) if p.proto == "tcp" else [],
                 first_seen=p.first_seen,
                 last_seen=p.last_seen,
+                last_connection=lan_last.get((p.port, p.proto)),
             )
             for p in lan
         ],

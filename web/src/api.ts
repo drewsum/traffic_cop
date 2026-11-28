@@ -64,6 +64,7 @@ export interface LanPortRow {
   tunneled_by: string[];
   first_seen: string;
   last_seen: string;
+  last_connection: string | null;
 }
 
 export interface ExposureEvent {
@@ -119,7 +120,7 @@ export const api = {
 
 export interface FindingRow {
   id: number;
-  kind: "ip" | "host";
+  kind: "ip" | "host" | "lan" | "lan_port" | "outbound";
   subject: string;
   status: "open" | "acknowledged";
   verdict: "suspicious" | "malicious";
@@ -160,6 +161,9 @@ export interface FindingDetail extends FindingRow {
     requests?: number;
     hosts?: unknown[];
     countries?: string[];
+    connections?: number; // LAN findings
+    ports?: number[];
+    name?: string | null;
   };
   requests: RequestRow[];
 }
@@ -330,7 +334,44 @@ export function qs(params: Record<string, string | number | undefined | null>): 
   return new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString();
 }
 
+export type LanRange = "1h" | "24h" | "7d" | "30d";
+
+export interface LanSummary {
+  range: LanRange;
+  sensor: { enabled: boolean; last_report: string | null; accounting: boolean | null; nas_addresses: string[] };
+  ports: {
+    port: number;
+    proto: string;
+    connections: number;
+    bytes: number | null;
+    clients: number;
+    last_seen: string;
+    container_name: string | null;
+  }[];
+  clients: {
+    ip: string;
+    name: string | null;
+    connections: number;
+    bytes: number | null;
+    ports: number[];
+    first_seen: string | null;
+    last_seen: string;
+    verdict: string | null;
+  }[];
+  outbound: {
+    ip: string;
+    port: number;
+    proto: string;
+    connections: number;
+    bytes: number | null;
+    last_seen: string;
+    feeds: string[];
+    verdict: string | null;
+  }[];
+}
+
 export const data = {
+  lan: (range: LanRange) => get<LanSummary>(`/api/lan/summary?range=${range}`),
   dashboard: (range: Range) => get<Dashboard>(`/api/dashboard?range=${range}`),
   live: () => get<Live>("/api/live"),
   traffic: (filter: string) => get<TrafficPage>(`/api/traffic?${filter}`),

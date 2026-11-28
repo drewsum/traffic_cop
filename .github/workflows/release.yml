@@ -64,20 +64,29 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
           sed -i -E "s#(ghcr\.io/drewsum/traffic_cop):(sha-[0-9a-f]+|latest)\b#\1:${TAG}#" \
-            deploy/portainer-compose.yml
+            deploy/portainer-compose.yml deploy/portainer-sensor-compose.yml
           grep -q "traffic_cop:${TAG}" deploy/portainer-compose.yml
+          grep -q "traffic_cop:${TAG}" deploy/portainer-sensor-compose.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add deploy/portainer-compose.yml
+          git add deploy/portainer-compose.yml deploy/portainer-sensor-compose.yml
           git commit -m "deploy: ${TAG} [skip ci]"
           # Another push may have landed while the image built; the bump only touches one line.
+          pushed=
           for _ in 1 2 3; do
             if git pull --rebase origin main && git push origin HEAD:main; then
-              # Only this workflow writes `deploy`, and runs are serialised, so it's always
-              # the latest bump; --force because it's a pointer, not a history.
-              git push --force origin HEAD:refs/heads/deploy
-              exit 0
+              pushed=1
+              break
             fi
             sleep 5
+          done
+          [ -n "$pushed" ] || exit 1
+          # Only this workflow writes `deploy`, and runs are serialised, so it's always the
+          # latest bump; --force because it's a pointer, not a history. Retried on its own:
+          # GitHub has failed this push with a transient "remote unpack failed" after the
+          # push to main went through, and retrying the whole loop would bump main twice.
+          for _ in 1 2 3 4 5; do
+            git push --force origin HEAD:refs/heads/deploy && exit 0
+            sleep 10
           done
           exit 1

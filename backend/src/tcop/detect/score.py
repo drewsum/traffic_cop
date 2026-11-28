@@ -6,7 +6,10 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
-from tcop.detect.rules import RULES, Context, Hit
+from tcop.detect.lan import LAN_RULES
+from tcop.detect.rules import RULES, Hit
+
+ALL_RULES = {**RULES, **LAN_RULES}
 
 SUSPICIOUS = "suspicious"
 MALICIOUS = "malicious"
@@ -28,14 +31,14 @@ class Thresholds:
 def parse_weights(value: str) -> dict[str, float]:
     """TCOP_RULE_WEIGHTS: ``rule=weight`` pairs, comma separated (``geo=0.5,cf_blocked=0``).
     Unlisted rules weigh 1; 0 turns a rule off. Raises ValueError naming what's wrong."""
-    weights = dict.fromkeys(RULES, 1.0)
+    weights = dict.fromkeys(ALL_RULES, 1.0)
     for pair in (p.strip() for p in value.split(",")):
         if not pair:
             continue
         name, sep, raw = (s.strip() for s in pair.partition("="))
-        if name not in RULES:
+        if name not in ALL_RULES:
             raise ValueError(
-                f"unknown rule {name!r} in TCOP_RULE_WEIGHTS (rules: {', '.join(RULES)})"
+                f"unknown rule {name!r} in TCOP_RULE_WEIGHTS (rules: {', '.join(ALL_RULES)})"
             )
         try:
             weight = float(raw)
@@ -66,17 +69,20 @@ class Score:
         ]
 
 
-def run_rules(ctx: Context, weights: dict[str, float]) -> Iterable[Hit]:
-    for name, rule in RULES.items():
+def run_rules(ctx, weights: dict[str, float], rules: dict | None = None) -> Iterable[Hit]:
+    """Every rule's hits on ``ctx``: the internet rules, or ``rules`` (the LAN ones)."""
+    for name, rule in (RULES if rules is None else rules).items():
         if weights.get(name, 1.0) > 0:
             yield from rule(ctx)
 
 
-def score(ctx: Context, weights: dict[str, float]) -> dict[tuple[str, str], Score]:
+def score(
+    ctx, weights: dict[str, float], rules: dict | None = None
+) -> dict[tuple[str, str], Score]:
     """Every subject any rule gave points to, with its weighted total."""
     totals: dict[tuple[str, str], Score] = {}
     points: dict[tuple[str, str], float] = defaultdict(float)
-    for hit in run_rules(ctx, weights):
+    for hit in run_rules(ctx, weights, rules):
         key = (hit.kind, hit.subject)
         totals.setdefault(key, Score(hit.kind, hit.subject, 0)).hits.append(hit)
         points[key] += hit.points * weights[hit.rule]

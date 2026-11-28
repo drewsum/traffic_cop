@@ -196,6 +196,8 @@ function Connectors({
 
 function LanPorts({ rows }: { rows: LanPortRow[] }) {
   const open = rows.filter((p) => p.open);
+  // The column only means something once the LAN sensor has reported a connection.
+  const sensor = rows.some((p) => p.last_connection);
   if (!open.length) {
     return (
       <p className="muted">
@@ -213,6 +215,7 @@ function LanPorts({ rows }: { rows: LanPortRow[] }) {
             <th>Container</th>
             <th>Seen by</th>
             <th>Since</th>
+            {sensor && <th>Last LAN connection</th>}
           </tr>
         </thead>
         <tbody>
@@ -239,6 +242,11 @@ function LanPorts({ rows }: { rows: LanPortRow[] }) {
                   .join(", ")}
               </td>
               <td title={when(p.first_seen)}>{ago(p.first_seen)}</td>
+              {sensor && (
+                <td title={when(p.last_connection)}>
+                  {p.last_connection ? ago(p.last_connection) : <span className="muted">none seen</span>}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

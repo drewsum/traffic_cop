@@ -45,10 +45,17 @@ bodies). Email providers store what they deliver.
 | `backup` | root at start, then tcop | none after start | read-only, `/tmp` in memory, `backups/` |
 | `docker-proxy` | its image's user | none | read-only, `/run` and `/tmp` in memory, `docker.sock` read-only |
 | `db` | root at start, then postgres | `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETUID`, `SETGID` | the data directory |
+| `sensor` (optional, own stack) | root | `NET_ADMIN`, on the host network | read-only, `/tmp` in memory |
 
 Every container has `no-new-privileges` (no setuid binary can raise privileges), a process
-limit, a memory limit, and log rotation (10 MB x 3). No container needs host networking,
-`NET_RAW` or any added capability to do its job.
+limit, a memory limit, and log rotation (10 MB x 3). No container in the main stack needs host
+networking, `NET_RAW` or any added capability to do its job.
+
+- **The LAN sensor** ([lan-traffic.md](lan-traffic.md)) is the exception, and so it's a
+  separate stack you deploy only if you want LAN traffic. Reading conntrack events takes
+  `NET_ADMIN` in the host's network namespace. It has no database access and no secret but
+  `TCOP_SENSOR_TOKEN`, which only lets it POST flow counts to `/sensor/report`; five wrong
+  tokens from one address lock it out for a few minutes, as for the other tokens.
 
 - **The backup service** starts as root only to hand `backups/` to the tcop user, then
   switches to it with `setpriv`. Dumps are readable by uid 10001 only.

@@ -18,11 +18,12 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 # pg_dump and pg_restore for `tcop backup` and `tcop restore`, from PostgreSQL's own apt
 # repository: they must be at least the server's major version (16), and Debian's are 15.
+# conntrack and iproute2 for `tcop sensor` (docs/lan-traffic.md).
 ADD https://www.postgresql.org/media/keys/ACCC4CF8.asc /usr/share/keyrings/pgdg.asc
 RUN chmod 644 /usr/share/keyrings/pgdg.asc \
  && echo "deb [signed-by=/usr/share/keyrings/pgdg.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
  && apt-get update \
- && apt-get install -y --no-install-recommends postgresql-client-16 \
+ && apt-get install -y --no-install-recommends postgresql-client-16 conntrack iproute2 \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app/backend

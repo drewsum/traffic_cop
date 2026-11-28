@@ -97,6 +97,20 @@ services:
       api:
         condition: service_healthy
 
+  # The LAN traffic sensor (docs/lan-traffic.md): `docker compose --profile sensor up`. On
+  # Docker Desktop "host" is its VM, so it only sees the VM's own connections.
+  sensor:
+    <<: *app
+    command: ["tcop", "sensor"]
+    profiles: [sensor]
+    network_mode: host
+    user: "0"
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   db-data:
   geoip:
