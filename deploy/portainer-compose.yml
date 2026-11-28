@@ -50,7 +50,7 @@ x-logging: &logging
 # nothing they run can gain privileges.
 x-app: &app
   # Rewritten by .github/workflows/release.yml on every push to main; keep it on one line.
-  image: ${TCOP_IMAGE:-ghcr.io/drewsum/traffic_cop:sha-a63ad5c}
+  image: ${TCOP_IMAGE:-ghcr.io/drewsum/traffic_cop:sha-a1cfe87}
   environment: *tcop-env
   restart: unless-stopped
   logging: *logging
