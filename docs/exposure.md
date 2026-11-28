@@ -102,14 +102,28 @@ centers, requests and errors per minute (errors are requests that couldn't reach
 behind the tunnel), round-trip time and version. They show in the **cloudflared** card on the
 Exposure page.
 
-cloudflared serves the metrics only where you tell it to. For a container, add
-`--metrics 0.0.0.0:2000` to its command (for the TrueNAS Cloudflared app, add it under the
-app's extra arguments) and publish port 2000 on the host (another port per extra connector).
-Then either:
+cloudflared serves the metrics only where you tell it to, and the watcher has to be able to
+reach them. The stack creates a Docker network, `tcop_cloudflared`, that only the watcher is
+on, for cloudflared containers to join.
 
-- leave `TCOP_CLOUDFLARED_METRICS` blank: every running container whose image is cloudflared
-  and that publishes a port is read at `http://<TCOP_NAS_HOST>:<port>/metrics`; or
-- list them:
+**The TrueNAS Cloudflared app** (it can't publish ports): in **Apps → the app → Edit**,
+
+1. under **Additional Environment Variables** add `TUNNEL_METRICS` = `0.0.0.0:2000` (the same
+   for every connector: nothing is published on the host);
+2. under **Networks** add `tcop_cloudflared` (update the Traffic Cop stack first, so the
+   network exists);
+3. save. TrueNAS keeps both through reboots and app updates.
+
+With `TCOP_CLOUDFLARED_METRICS` blank, the watcher reads every running cloudflared container
+on `tcop_cloudflared` at `http://<container name>:2000/metrics`, through the Docker proxy
+(`TCOP_DOCKER_URL`). Connectors come and go with the containers.
+
+Other ways:
+
+- **Published port:** run cloudflared with `--metrics 0.0.0.0:2000` (or `TUNNEL_METRICS`) and
+  publish the port on the host (another port per connector). Running cloudflared containers
+  that publish a port are read at `http://<TCOP_NAS_HOST>:<port>/metrics`.
+- **List them:**
   `TCOP_CLOUDFLARED_METRICS=media=http://192.0.2.10:2000/metrics,photos=http://192.0.2.10:2001/metrics`.
 
 Alerts: a connector that worked and then fails two reads in a row (unreachable, or no
@@ -117,8 +131,9 @@ connections to Cloudflare) is a `connector_down` event, and `connector_up` when 
 `cloudflared` health check is an error while one is down, and a warning when at least 5% of a
 connector's requests (and at least 5) failed to reach the service in the last minute.
 
-The metrics port has no login and shows request counts and versions, nothing more. Publish it
-on the LAN only.
+The metrics port has no login and shows request counts and versions, nothing more. On
+`tcop_cloudflared` only the watcher and the other connectors can reach it; if you publish it
+instead, publish it on the LAN only.
 
 ## Events
 

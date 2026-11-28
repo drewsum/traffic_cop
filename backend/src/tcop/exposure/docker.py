@@ -39,6 +39,7 @@ class Container:
     ports: tuple[PublishedPort, ...]
     names: frozenset[str]  # its name, compose service and DNS names: how others reach it
     ips: frozenset[str]
+    networks: frozenset[str] = frozenset()  # the Docker networks it's on
 
     @property
     def running(self) -> bool:
@@ -54,7 +55,8 @@ def parse_containers(rows: list[dict]) -> list[Container]:
         if service:
             names.add(service)
         ips = set()
-        for net in ((r.get("NetworkSettings") or {}).get("Networks") or {}).values():
+        networks = (r.get("NetworkSettings") or {}).get("Networks") or {}
+        for net in networks.values():
             names.update(net.get("Aliases") or [])
             names.update(net.get("DNSNames") or [])
             if net.get("IPAddress"):
@@ -78,6 +80,7 @@ def parse_containers(rows: list[dict]) -> list[Container]:
                 ports=tuple(ports),
                 names=frozenset(n.lower() for n in names),
                 ips=frozenset(ips),
+                networks=frozenset(networks),
             )
         )
     return out

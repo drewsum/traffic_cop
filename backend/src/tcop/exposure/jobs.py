@@ -230,6 +230,28 @@ async def run_lan_scan(
     )
 
 
+# The Docker network the stack creates for cloudflared's metrics (deploy/portainer-compose.yml):
+# a cloudflared container on it, with TUNNEL_METRICS=0.0.0.0:2000, is read by name.
+CLOUDFLARED_NETWORK = "tcop_cloudflared"
+CLOUDFLARED_METRICS_PORT = 2000
+
+
+async def _network_targets(docker_url: str | None) -> list[tuple[str, str]]:
+    """Running cloudflared containers on the tcop_cloudflared network."""
+    if not docker_url:
+        return []
+    try:
+        containers = await fetch_containers(docker_url)
+    except DockerError as exc:
+        log.debug("cloudflared discovery: %s", exc)
+        return []
+    return [
+        (c.name, f"http://{c.name}:{CLOUDFLARED_METRICS_PORT}/metrics")
+        for c in sorted(containers, key=lambda c: c.name)
+        if c.running and "cloudflared" in c.image and CLOUDFLARED_NETWORK in c.networks
+    ]
+
+
 def _auto_targets(session, nas_host: str | None) -> list[tuple[str, str]]:
     """Running cloudflared containers' published TCP ports on the NAS: the metrics port, when
     cloudflared runs with --metrics 0.0.0.0:<port> and publishes it."""
@@ -267,15 +289,19 @@ async def run_cloudflared(
     except ValueError as exc:
         health.record("cloudflared", "error", f"TCOP_CLOUDFLARED_METRICS: {exc}")
         return
+    found = [] if explicit else await _network_targets(settings.docker_url)
     with get_sessionmaker()() as session:
-        targets = explicit or _auto_targets(session, settings.nas_host)
+        published = [] if explicit else _auto_targets(session, settings.nas_host)
         prev_state = state.get(session, CLOUDFLARED_STATE) or {}
+    names = {name for name, _ in found}
+    targets = explicit or found + [t for t in published if t[0] not in names]
     if not targets:
         health.record(
             "cloudflared",
             "disabled",
-            "No cloudflared metrics to read: run cloudflared with --metrics 0.0.0.0:<port> and "
-            "publish the port, or set TCOP_CLOUDFLARED_METRICS.",
+            "No cloudflared metrics to read: give each cloudflared TUNNEL_METRICS=0.0.0.0:2000 "
+            "and the tcop_cloudflared network, or set TCOP_CLOUDFLARED_METRICS "
+            "(docs/exposure.md#cloudflared).",
         )
         return
 

@@ -145,6 +145,9 @@ services:
     # the dataset: they're re-downloaded if it's lost.
     volumes:
       - geoip:/geoip
+    # tcop_cloudflared: cloudflared containers (the TrueNAS Cloudflared apps) join it so the
+    # watcher can read their metrics by name; nothing else of this stack is on it.
+    networks: [default, cloudflared]
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -230,6 +233,12 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+networks:
+  default:
+  # A fixed name (not traffic_cop_cloudflared) for other apps to join.
+  cloudflared:
+    name: tcop_cloudflared
 
 volumes:
   geoip:

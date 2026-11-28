@@ -439,6 +439,7 @@ def test_cloudflared_connectors_rates_and_alerts(db, monkeypatch):
 
 @respx.mock
 def test_cloudflared_found_through_docker(db):
+    respx.get(f"{DOCKER}/containers/json").respond(json=[])
     run(jobs.run_cloudflared, NOW)
     assert check("cloudflared").status == "disabled"
     with get_sessionmaker()() as s, s.begin():
@@ -454,4 +455,29 @@ def test_cloudflared_found_through_docker(db):
     respx.get(f"http://{NAS}:2000/metrics").respond(text=METRICS)
     run(jobs.run_cloudflared, NOW)
     assert list(connectors()) == ["ix-cloudflared-photos-1"]
+    assert check("cloudflared").status == "ok"
+
+
+def _cloudflared_container(
+    name, networks, state="running", image="cloudflare/cloudflared:2026.11.0"
+):
+    return {
+        "Id": name, "Names": [f"/{name}"], "Image": image, "State": state, "Status": "",
+        "Ports": [], "NetworkSettings": {"Networks": {n: {} for n in networks}},
+    }  # fmt: skip
+
+
+@respx.mock
+def test_cloudflared_found_on_the_shared_network(db):
+    respx.get(f"{DOCKER}/containers/json").respond(
+        json=[
+            _cloudflared_container("ix-cf-media-1", ["ix-cf-media_default", "tcop_cloudflared"]),
+            _cloudflared_container("ix-cf-photos-1", ["ix-cf-photos_default"]),  # not joined
+            _cloudflared_container("ix-cf-old-1", ["tcop_cloudflared"], state="exited"),
+            _cloudflared_container("web", ["tcop_cloudflared"], image="nginx"),
+        ]
+    )
+    respx.get("http://ix-cf-media-1:2000/metrics").respond(text=METRICS)
+    run(jobs.run_cloudflared, NOW)
+    assert list(connectors()) == ["ix-cf-media-1"]
     assert check("cloudflared").status == "ok"

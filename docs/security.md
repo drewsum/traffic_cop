@@ -24,7 +24,7 @@ Almost nothing outside its own database:
 | Where | What's sent | When |
 |---|---|---|
 | Cloudflare API | Analytics, tunnel, DNS, zone and Access application queries; the block list contents if the sync is on | every `TCOP_POLL_SECONDS` |
-| cloudflared's metrics port (on your LAN) | nothing: the metrics are read | every minute |
+| cloudflared's metrics port (on the `tcop_cloudflared` network, or your LAN) | nothing: the metrics are read | every minute |
 | `1.1.1.1/cdn-cgi/trace` | an ordinary HTTPS request, to learn the WAN IP | every 6 hours, with `TCOP_WAN_CHECK` on |
 | Shodan InternetDB | the WAN IP | every 6 hours, with `TCOP_WAN_CHECK` on |
 | AbuseIPDB | visitor IPs that already look bad, worst first, within the daily budget | only with `TCOP_ABUSEIPDB_API_KEY` |
