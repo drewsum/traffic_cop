@@ -119,6 +119,9 @@ class Settings(BaseSettings):
     # --- Blocklist (docs/blocklist.md) --------------------------------------------------
     # Malicious IPs stay blocklisted this many days after they were last seen.
     block_ttl_days: float = Field(default=30.0, gt=0)
+    # Suspicious IPs whose AbuseIPDB confidence is at least this are blocklisted too, like
+    # malicious ones. 0: block malicious IPs only.
+    block_min_abuse_score: int = Field(default=80, ge=0, le=100)
     # Token for GET /feed/blocklist.txt?token=... (separate from the UI password). Unset:
     # no feed. Use a long random one: openssl rand -hex 24.
     feed_token: SecretStr | None = None

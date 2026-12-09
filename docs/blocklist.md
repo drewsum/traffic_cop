@@ -13,7 +13,7 @@ router never sees the visitors. So the blocklist can be:
 
 | Source | Added | Removed |
 |---|---|---|
-| **auto** | when an IP's finding turns malicious | `TCOP_BLOCK_TTL_DAYS` (30) after the IP was last seen. Seen again, the expiry moves |
+| **auto** | when an IP's finding turns malicious, or is suspicious with AbuseIPDB confidence ≥ `TCOP_BLOCK_MIN_ABUSE_SCORE` (80; 0 turns this off) | `TCOP_BLOCK_TTL_DAYS` (30) after the IP was last seen. Seen again, the expiry moves |
 | **manual** | by hand (`POST /api/blocklist`), optionally expiring after some days | by hand, or at its expiry |
 
 Removing an automatic entry by hand keeps it off: it comes back only if the IP's finding

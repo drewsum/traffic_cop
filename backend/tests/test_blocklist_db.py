@@ -17,7 +17,7 @@ from tcop.blocklist import jobs
 from tcop.cli import main
 from tcop.config import get_settings
 from tcop.db import get_sessionmaker
-from tcop.db.models import BlockEntry, Finding, HealthCheck
+from tcop.db.models import BlockEntry, Finding, HealthCheck, IpIntel
 from tcop.detect import jobs as detect
 
 pytestmark = pytest.mark.db
@@ -102,6 +102,26 @@ def test_malicious_ips_are_blocked_until_they_expire(db):
 
     # Not seen for the TTL: gone.
     run(db, NOW + timedelta(days=41))
+    assert entries() == {}
+
+
+def test_confident_suspicious_ips_are_blocked_too(db, monkeypatch):
+    with get_sessionmaker()() as s, s.begin():
+        for ip, score in (("11.0.0.2", 80), ("11.0.0.3", 79), ("11.0.0.4", 100)):
+            s.add(IpIntel(ip=ip, abuse_score=score))
+    finding(ip="11.0.0.2", verdict="suspicious")  # exactly 80: blocked
+    finding(ip="11.0.0.3", verdict="suspicious")  # 79: flagged only
+    finding(ip="11.0.0.4", verdict="suspicious")  # 100: blocked
+    finding(ip="11.0.0.5", verdict="suspicious")  # no AbuseIPDB record: flagged only
+    run(db)
+    e = entries()
+    assert set(e) == {"11.0.0.2", "11.0.0.4"}
+    assert e["11.0.0.2"].reason.startswith("Suspicious finding")
+
+    settings = settings_with(monkeypatch, block_min_abuse_score="0")  # turned off
+    with get_sessionmaker()() as s, s.begin():
+        s.execute(text("TRUNCATE blocklist"))
+    run(settings)
     assert entries() == {}
 
 

@@ -26,7 +26,12 @@ async def run(settings: Settings, now: datetime | None = None) -> None:
         return
     Session_ = get_sessionmaker()
     with Session_() as session, session.begin():
-        counts = store.populate(session, now, timedelta(days=settings.block_ttl_days))
+        counts = store.populate(
+            session,
+            now,
+            timedelta(days=settings.block_ttl_days),
+            settings.block_min_abuse_score,
+        )
         expired = store.expire(session, now)
     with Session_() as session:
         entries = store.effective(session, now, allow)

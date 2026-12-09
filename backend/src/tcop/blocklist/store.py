@@ -7,12 +7,12 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from tcop import state
 from tcop.blocklist.lists import Entry, Network, parse_network, subtract
-from tcop.db.models import AllowEntry, BlockEntry, Finding
+from tcop.db.models import AllowEntry, BlockEntry, Finding, IpIntel
 
 AUTO = "auto"
 MANUAL = "manual"
@@ -56,17 +56,27 @@ def allowed(session: Session, settings_nets: list[Network]) -> list[Allowed]:
 def _reason(f: Finding) -> str:
     rules = (f.evidence or {}).get("rules") or []
     top = f": {rules[0]['summary']}" if rules else ""
-    return f"Malicious finding #{f.id}, score {f.score}{top}"[:500]
+    return f"{f.verdict.capitalize()} finding #{f.id}, score {f.score}{top}"[:500]
 
 
-def populate(session: Session, now: datetime, ttl: timedelta) -> Counter:
-    """Add or refresh an auto entry for every malicious IP finding, expiring ``ttl`` after
-    the IP was last seen. A manual entry for the same network is left alone; an auto entry
-    removed by hand stays removed unless its finding has scored again since."""
+def populate(session: Session, now: datetime, ttl: timedelta, min_abuse_score: int = 0) -> Counter:
+    """Add or refresh an auto entry for every malicious IP finding, and for every suspicious
+    one whose AbuseIPDB confidence is at least ``min_abuse_score`` (0: malicious only),
+    expiring ``ttl`` after the IP was last seen. A manual entry for the same network is left
+    alone; an auto entry removed by hand stays removed unless its finding has scored again."""
     counts: Counter = Counter()
-    findings = session.scalars(
-        select(Finding).where(Finding.kind == "ip", Finding.verdict == "malicious")
-    ).all()
+    condition = Finding.verdict == "malicious"
+    if min_abuse_score > 0:
+        confident = (
+            select(IpIntel.ip)
+            .where(
+                func.host(IpIntel.ip) == Finding.subject,  # text compare: subject may be a host
+                IpIntel.abuse_score >= min_abuse_score,
+            )
+            .exists()
+        )
+        condition = or_(condition, and_(Finding.verdict == "suspicious", confident))
+    findings = session.scalars(select(Finding).where(Finding.kind == "ip", condition)).all()
     if not findings:
         return counts
     existing = {
